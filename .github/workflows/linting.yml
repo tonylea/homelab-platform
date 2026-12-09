@@ -5,20 +5,20 @@ on:
 
 jobs:
   changes:
-    uses: tonylea/ci-templates/.github/workflows/changes-homelab-category.yml@v1.5.0
+    uses: tonylea/ci-templates/.github/workflows/changes-homelab.yml@v2.0.0
     with:
       chart-folders: helm/*/*
 
   common:
-    uses: tonylea/ci-templates/.github/workflows/linting-common.yml@v1.5.0
+    uses: tonylea/ci-templates/.github/workflows/linting-common.yml@v2.0.0
 
   domains:
-    uses: tonylea/ci-templates/.github/workflows/linting-domains.yml@v1.5.0
+    uses: tonylea/ci-templates/.github/workflows/linting-domains.yml@v2.0.0
     secrets:
       domains: ${{ secrets.DOMAINS }}
 
   yaml:
-    uses: tonylea/ci-templates/.github/workflows/linting-yaml.yml@v1.5.0
+    uses: tonylea/ci-templates/.github/workflows/linting-yaml.yml@v2.0.0
 
   helm:
     needs: [changes]
@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         chart: ${{ fromJSON(needs.changes.outputs.charts) }}
-    uses: tonylea/ci-templates/.github/workflows/linting-helm.yml@v1.5.0
+    uses: tonylea/ci-templates/.github/workflows/linting-helm.yml@v2.0.0
     with:
       working-directory: ${{ matrix.chart }}
 
@@ -38,14 +38,14 @@ jobs:
       fail-fast: false
       matrix:
         workspace: ${{ fromJSON(needs.changes.outputs.terraform) }}
-    uses: tonylea/ci-templates/.github/workflows/linting-terraform.yml@v1.5.0
+    uses: tonylea/ci-templates/.github/workflows/linting-terraform.yml@v2.0.0
     with:
       working-directory: ${{ matrix.workspace }}
 
   ansible:
     needs: [changes]
     if: needs.changes.outputs.ansible == 'true'
-    uses: tonylea/ci-templates/.github/workflows/linting-ansible.yml@v1.5.0
+    uses: tonylea/ci-templates/.github/workflows/linting-ansible.yml@v2.0.0
     with:
       working-directory: ansible
 
