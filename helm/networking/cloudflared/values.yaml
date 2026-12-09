@@ -1,0 +1,11 @@
+cloudflared:
+  tunnelToken:
+    secretName: cloudflared-token
+
+  serviceMonitor:
+    enabled: true
+
+  resources:
+    requests:
+      cpu: 5m
+      memory: 32Mi

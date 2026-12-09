@@ -1,0 +1,9 @@
+apiVersion: v2
+name: multus
+description: Multus, which lets a pod attach to extra networks, such as a macvlan on the nodes' network
+type: application
+version: 1.0.0
+dependencies:
+  - name: rke2-multus
+    version: 4.3.207
+    repository: https://rke2-charts.rancher.io

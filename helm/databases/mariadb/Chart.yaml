@@ -1,0 +1,5 @@
+apiVersion: v2
+name: mariadb
+description: The shared MariaDB server, one replica on Longhorn, that each app's database, user and grants live on
+type: application
+version: 1.0.0

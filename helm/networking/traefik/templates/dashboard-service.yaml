@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-dashboard
+  namespace: {{ .Release.Namespace }}
+spec:
+  selector:
+    app.kubernetes.io/name: traefik
+    app.kubernetes.io/instance: {{ printf "%s-%s" .Release.Name .Release.Namespace }}
+  ports:
+    - name: traefik
+      port: 8080
+      targetPort: traefik

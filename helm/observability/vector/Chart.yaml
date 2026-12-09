@@ -1,0 +1,9 @@
+apiVersion: v2
+name: vector
+description: Vector, which receives syslog from devices outside the cluster, parses it and pushes it to Loki through the external gateway
+type: application
+version: 1.0.0
+dependencies:
+  - name: vector
+    version: 0.61.0
+    repository: https://helm.vector.dev

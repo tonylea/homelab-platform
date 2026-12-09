@@ -1,0 +1,9 @@
+apiVersion: v2
+name: alloy
+description: Grafana Alloy, in each role the observability stack needs it, one values file per instance
+type: application
+version: 1.0.0
+dependencies:
+  - name: alloy
+    version: 1.15.0
+    repository: https://grafana.github.io/helm-charts

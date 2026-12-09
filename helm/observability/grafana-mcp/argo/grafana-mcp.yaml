@@ -1,0 +1,7 @@
+namespace: observability
+clusterValues:
+  - value: grafana-mcp.allowedHosts.extra[0]
+    from: baseDomain
+    format: grafanamcp.internal.%s
+syncOptions:
+  - CreateNamespace=true

@@ -1,0 +1,7 @@
+namespace: semaphore
+clusterValues:
+  - value: semaphore.general.host
+    from: baseDomain
+    format: https://semaphore.internal.%s
+syncOptions:
+  - CreateNamespace=true

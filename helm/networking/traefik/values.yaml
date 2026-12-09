@@ -1,0 +1,15 @@
+global:
+  baseDomain: ""
+  gateways:
+    internal:
+      name: ""
+      namespace: ""
+  loadBalancerIPs:
+    traefik-internal: ""
+    traefik-iot: ""
+  multus:
+    iotVlan: ""
+  iotVlan:
+    prefixLength: ""
+    addresses:
+      traefik-iot: ""

@@ -1,0 +1,9 @@
+apiVersion: v2
+name: blackbox-exporter
+description: The Prometheus blackbox exporter, probing the web UIs and the internet for uptime, with its Uptime dashboard
+type: application
+version: 1.0.0
+dependencies:
+  - name: prometheus-blackbox-exporter
+    version: 11.21.1
+    repository: https://prometheus-community.github.io/helm-charts

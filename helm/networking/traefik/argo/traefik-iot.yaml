@@ -1,0 +1,21 @@
+namespace: ingress
+valueFiles:
+  - values-iot.yaml
+  - values-sites.yaml
+skipCrds: true
+clusterValues:
+  - value: traefik.gateway.name
+    from: gateways.iot.name
+  - value: traefik.providers.kubernetesGateway.gateways[0].name
+    from: gateways.iot.name
+  - value: traefik.gateway.listeners.websecure.hostname
+    from: baseDomain
+    format: '*.internal.%s'
+  - value: traefik.providers.file.content.http.routers.hp-printer.rule
+    from: baseDomain
+    format: Host(`printer.internal.%s`)
+  - value: traefik.providers.file.content.http.services.hp-printer.loadBalancer.servers[0].url
+    from: iotVlan.devices.printer
+    format: http://%s
+syncOptions:
+  - CreateNamespace=true

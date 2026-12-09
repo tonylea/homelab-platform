@@ -1,0 +1,18 @@
+global:
+  baseDomain: ""
+  gateways:
+    internal:
+      name: ""
+      namespace: ""
+
+prometheus-pushgateway:
+  fullnameOverride: pushgateway
+
+  serviceMonitor:
+    enabled: true
+    namespace: observability
+    honorLabels: true
+
+httpRoute:
+  subdomain: pushgateway
+  port: 9091

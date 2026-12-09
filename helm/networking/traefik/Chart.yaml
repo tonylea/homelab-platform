@@ -1,0 +1,9 @@
+apiVersion: v2
+name: traefik
+description: Traefik, which routes traffic to apps through the Gateway API
+type: application
+version: 1.0.0
+dependencies:
+  - name: traefik
+    version: 42.3.1
+    repository: oci://ghcr.io/traefik/helm

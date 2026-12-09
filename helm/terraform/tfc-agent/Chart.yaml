@@ -1,0 +1,9 @@
+apiVersion: v2
+name: tfc-agent
+description: The HCP Terraform agent, which runs Terraform for workspaces that need to reach the home network
+type: application
+version: 1.0.0
+dependencies:
+  - name: tfc-agent
+    version: 1.0.0
+    repository: https://tonylea.github.io/helm-chart-tfc-agent

@@ -1,0 +1,137 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: applicationset-template
+spec:
+  syncPolicy:
+    preserveResourcesOnDeletion: true
+    applicationsSync: create-update
+  goTemplate: true
+  goTemplateOptions:
+    - missingkey=error
+  template:
+    metadata:
+      name: '{{ trimSuffix ".yaml" .path.filename }}'
+      namespace: argocd
+    spec:
+      project: default
+      source:
+        repoURL: git@github.com:tonylea/homelab-platform.git
+        targetRevision: ">=1.0.0"
+        path: "{{ dir .path.path }}"
+      destination:
+        server: https://kubernetes.default.svc
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 10
+          backoff:
+            duration: 30s
+            factor: 2
+            maxDuration: 5m
+  templatePatch: |
+    {{- $settings := . }}
+    {{- $global := dict }}
+    {{- if hasKey $settings "metadata" }}
+    {{-   $annotations := $settings.metadata.annotations }}
+    {{-   $exports := dict }}
+    {{-   $loadBalancerIPs := dict }}
+    {{-   $iotVlanAddresses := dict }}
+    {{-   $iotVlanDevices := dict }}
+    {{-   $hosts := dict }}
+    {{-   $families := dict
+            "homelab/nfs-exports-" $exports
+            "homelab/load-balancer-ips-" $loadBalancerIPs
+            "homelab/iot-vlan-addresses-" $iotVlanAddresses
+            "homelab/iot-vlan-devices-" $iotVlanDevices
+            "homelab/hosts-" $hosts }}
+    {{-   range $key, $field := $annotations }}
+    {{-     range $prefix, $family := $families }}
+    {{-       if hasPrefix $prefix $key }}
+    {{-         $_ := set $family (trimPrefix $prefix $key) $field }}
+    {{-       end }}
+    {{-     end }}
+    {{-   end }}
+    {{-   $global = dict
+            "baseDomain" (index $annotations "homelab/base-domain")
+            "infraDomain" (index $annotations "homelab/infra-domain")
+            "gateways" (dict
+              "internal" (dict "name" (index $annotations "homelab/gateways-internal-name") "namespace" (index $annotations "homelab/gateways-internal-namespace"))
+              "external" (dict "name" (index $annotations "homelab/gateways-external-name") "namespace" (index $annotations "homelab/gateways-external-namespace"))
+              "iot" (dict "name" (index $annotations "homelab/gateways-iot-name") "namespace" (index $annotations "homelab/gateways-iot-namespace")))
+            "storageClasses" (dict "longhorn" (index $annotations "homelab/storage-classes-longhorn"))
+            "nfs" (dict "server" (index $annotations "homelab/nfs-server") "exports" $exports)
+            "multus" (dict "iotVlan" (index $annotations "homelab/multus-iot-vlan"))
+            "metallb" (dict "pool" (index $annotations "homelab/metallb-pool"))
+            "loadBalancerIPs" $loadBalancerIPs
+            "iotVlan" (dict
+              "prefixLength" (index $annotations "homelab/iot-vlan-prefix-length")
+              "addresses" $iotVlanAddresses
+              "devices" $iotVlanDevices)
+            "cluster" (dict "podCidr" (index $annotations "homelab/cluster-pod-cidr") "serviceCidr" (index $annotations "homelab/cluster-service-cidr"))
+            "hosts" $hosts
+            "unifi" (dict "gateway" (index $annotations "homelab/unifi-gateway")) }}
+    {{- end }}
+    spec:
+      {{- if hasKey $settings "namespace" }}
+      destination:
+        namespace: {{ toJson $settings.namespace }}
+      {{- end }}
+      source:
+        helm:
+          releaseName: {{ trimSuffix ".yaml" $settings.path.filename | toJson }}
+          valueFiles: {{ concat (list "values.yaml") ($settings.valueFiles | default list) | toJson }}
+          {{- if hasKey $settings "skipCrds" }}
+          skipCrds: {{ toJson $settings.skipCrds }}
+          {{- end }}
+          {{- if $global }}
+          valuesObject: {{ dict "global" $global | toJson }}
+          {{- end }}
+          {{- if hasKey $settings "clusterValues" }}
+          parameters:
+          {{- range $settings.clusterValues }}
+          {{-   $keys := .from }}
+          {{-   if kindIs "string" $keys }}
+          {{-     $keys = list $keys }}
+          {{-   end }}
+          {{-   $fields := list }}
+          {{-   range $keys }}
+          {{-     $field := $global }}
+          {{-     range splitList "." . }}
+          {{-       if not (and (kindIs "map" $field) (hasKey $field .)) }}
+          {{-         fail (printf "global has no key %s" .) }}
+          {{-       end }}
+          {{-       $field = index $field . }}
+          {{-     end }}
+          {{-     if not (kindIs "string" $field) }}
+          {{-       fail (printf "global.%s is not a single value" .) }}
+          {{-     end }}
+          {{-     $fields = append $fields $field }}
+          {{-   end }}
+          {{-   $formatted := first $fields }}
+          {{-   if hasKey . "format" }}
+          {{-     $parts := splitList "%s" .format }}
+          {{-     if ne (len $parts) (add1 (len $fields)) }}
+          {{-       fail (printf "%s: format needs one %%s per from key" .value) }}
+          {{-     end }}
+          {{-     $formatted = first $parts }}
+          {{-     range $i, $field := $fields }}
+          {{-       $formatted = print $formatted $field (index $parts (add1 $i)) }}
+          {{-     end }}
+          {{-   else if ne (len $fields) 1 }}
+          {{-     fail (printf "%s: several from keys need a format" .value) }}
+          {{-   end }}
+            - name: {{ toJson .value }}
+              value: {{ toJson $formatted }}
+              forceString: true
+          {{- end }}
+          {{- end }}
+      {{- if hasKey $settings "ignoreDifferences" }}
+      ignoreDifferences: {{ toJson $settings.ignoreDifferences }}
+      {{- end }}
+      {{- if hasKey $settings "syncOptions" }}
+      syncPolicy:
+        syncOptions: {{ toJson $settings.syncOptions }}
+      {{- end }}
