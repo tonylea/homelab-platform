@@ -1,0 +1,33 @@
+{
+  "version": "0.2",
+  "language": "en-GB",
+  "dictionaries": [
+    "softwareTerms"
+  ],
+  "ignorePaths": [
+    ".git/**",
+    ".husky/**",
+    ".terraform/**",
+    "node_modules/**",
+    "CHANGELOG.md",
+    "package-lock.json",
+    "*.tfstate*",
+    ".terraform.lock.hcl"
+  ],
+  "words": [
+    "deadrobot",
+    "homelab",
+    "httproute",
+    "isdir",
+    "kubeconform",
+    "multus",
+    "onepassword",
+    "tftest",
+    "tonylea",
+    "trivy",
+    "ubiquiti",
+    "unifi",
+    "vars",
+    "yamllint"
+  ]
+}
