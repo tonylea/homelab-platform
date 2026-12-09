@@ -1,5 +1,6 @@
 *.tgz
 helm/*/*/charts/
+helm/*/*/Chart.lock
 
 .terraform/
 *.tfstate
