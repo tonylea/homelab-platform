@@ -1,0 +1,86 @@
+grafanaDashboard: false
+dashboardSubdomain: traefikiot
+
+traefik:
+  api:
+    insecure: true
+
+  providers:
+    kubernetesGateway:
+      enabled: true
+      gateways:
+        - name: ""
+    kubernetesCRD:
+      enabled: false
+    kubernetesIngress:
+      enabled: false
+
+  ingressClass:
+    enabled: false
+
+  metrics:
+    prometheus:
+      service:
+        enabled: true
+      serviceMonitor:
+        enabled: true
+
+  tracing:
+    otlp:
+      enabled: true
+      grpc:
+        enabled: true
+        endpoint: alloy-receiver.observability.svc:4317
+        insecure: true
+
+  gatewayClass:
+    name: traefik-iot
+
+  gateway:
+    name: ""
+    listeners:
+      web: null
+      websecure:
+        port: 8443
+        hostname: ""
+        protocol: HTTPS
+        certificateRefs:
+          - name: internal-wildcard-tls
+
+  ports:
+    web:
+      http:
+        redirections:
+          entryPoint:
+            to: websecure
+            scheme: https
+
+  deployment:
+    podAnnotations:
+      k8s.v1.cni.cncf.io/networks: |
+        {{- $address := required "global.iotVlan.addresses.traefik-iot is required" (index .Values.global.iotVlan.addresses "traefik-iot") }}
+        {{- $octets := splitList "." $address }}
+        [{
+          "name": "{{ required "global.multus.iotVlan is required" .Values.global.multus.iotVlan }}",
+          "namespace": "kube-system",
+          "ips": ["{{ $address }}/{{ required "global.iotVlan.prefixLength is required" .Values.global.iotVlan.prefixLength }}"],
+          "mac": "{{ printf "02:00:%02x:%02x:%02x:%02x" (atoi (index $octets 0)) (atoi (index $octets 1)) (atoi (index $octets 2)) (atoi (index $octets 3)) }}"
+        }]
+
+  nodeSelector:
+    iot-vlan: "true"
+
+  updateStrategy:
+    type: Recreate
+    rollingUpdate: null
+
+  service:
+    annotations:
+      metallb.io/loadBalancerIPs: '{{ index .Values.global.loadBalancerIPs "traefik-iot" }}'
+    spec:
+      externalTrafficPolicy: Local
+
+  resources:
+    requests:
+      cpu: 5m
+      memory: 168Mi

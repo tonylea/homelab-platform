@@ -1,0 +1,15 @@
+namespace: ingress
+valueFiles:
+  - values-internal.yaml
+skipCrds: true
+clusterValues:
+  - value: traefik.gateway.name
+    from: gateways.internal.name
+  - value: traefik.providers.kubernetesGateway.gateways[0].name
+    from: gateways.internal.name
+  - value: traefik.gateway.listeners.websecure.hostname
+    from: baseDomain
+    format: '*.internal.%s'
+syncOptions:
+  - CreateNamespace=true
+  - SkipDryRunOnMissingResource=true

@@ -1,0 +1,72 @@
+rbacProfile: none
+
+httpRoute:
+  subdomain: alloy-receiver
+
+alloy:
+  alloy:
+    extraPorts:
+      - name: otlp-grpc
+        port: 4317
+        targetPort: 4317
+      - name: otlp-http
+        port: 4318
+        targetPort: 4318
+    resources:
+      requests:
+        cpu: 13m
+        memory: 73Mi
+    configMap:
+      content: |
+        otelcol.receiver.otlp "otlp" {
+          grpc {
+            endpoint = "0.0.0.0:4317"
+          }
+          http {
+            endpoint = "0.0.0.0:4318"
+          }
+          output {
+            metrics = [otelcol.exporter.prometheus.otlp.input]
+            logs    = [otelcol.exporter.loki.otlp.input]
+            traces  = [otelcol.exporter.otlp.gateway.input]
+          }
+        }
+
+        otelcol.exporter.prometheus "otlp" {
+          forward_to = [prometheus.remote_write.gateway.receiver]
+        }
+
+        prometheus.remote_write "gateway" {
+          endpoint {
+            url = "http://alloy-gateway-internal.observability.svc:9090/api/v1/metrics/write"
+          }
+        }
+
+        otelcol.exporter.loki "otlp" {
+          forward_to = [loki.write.gateway.receiver]
+        }
+
+        loki.write "gateway" {
+          endpoint {
+            url = "http://alloy-gateway-internal.observability.svc:3100/loki/api/v1/push"
+          }
+        }
+
+        otelcol.exporter.otlp "gateway" {
+          client {
+            endpoint = "alloy-gateway-internal.observability.svc:4317"
+            tls {
+              insecure = true
+            }
+          }
+        }
+
+  configReloader:
+    resources:
+      requests:
+        cpu: 1m
+        memory: 8Mi
+
+  controller:
+    type: deployment
+    replicas: 1

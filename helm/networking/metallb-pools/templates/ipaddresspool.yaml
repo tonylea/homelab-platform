@@ -1,0 +1,9 @@
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: default
+  namespace: {{ .Release.Namespace }}
+spec:
+  addresses:
+    - {{ required "global.metallb.pool is required" .Values.global.metallb.pool }}
+  autoAssign: false

@@ -1,0 +1,11 @@
+namespace: longhorn-system
+syncOptions:
+  - CreateNamespace=true
+clusterValues:
+  - value: longhorn.httproute.parentRefs[0].name
+    from: gateways.internal.name
+  - value: longhorn.httproute.parentRefs[0].namespace
+    from: gateways.internal.namespace
+  - value: longhorn.httproute.hostnames[0]
+    from: baseDomain
+    format: longhorn.internal.%s

@@ -1,0 +1,5 @@
+namespace: observability
+valueFiles:
+  - values-gateway-internal.yaml
+syncOptions:
+  - CreateNamespace=true

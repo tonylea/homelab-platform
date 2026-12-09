@@ -1,0 +1,124 @@
+global:
+  baseDomain: ""
+  gateways:
+    internal:
+      name: ""
+      namespace: ""
+
+argo-cd:
+  fullnameOverride: argocd
+
+  configs:
+    cm:
+      timeout.reconciliation: 60s
+    params:
+      server.insecure: true
+      otlp.address: alloy-receiver.observability.svc:4317
+      applicationsetcontroller.enable.policy.override: true
+    repositories:
+      argo-helm:
+        type: helm
+        name: argo-helm
+        url: https://argoproj.github.io/argo-helm
+      external-secrets:
+        type: helm
+        name: external-secrets
+        url: https://charts.external-secrets.io
+      metallb:
+        type: helm
+        name: metallb
+        url: https://metallb.github.io/metallb
+      longhorn:
+        type: helm
+        name: longhorn
+        url: https://charts.longhorn.io
+      cloudnative-pg:
+        type: helm
+        name: cloudnative-pg
+        url: https://cloudnative-pg.github.io/charts
+      semaphore:
+        type: helm
+        name: semaphore
+        url: https://semaphoreui.github.io/charts
+      prometheus-community:
+        type: helm
+        name: prometheus-community
+        url: https://prometheus-community.github.io/helm-charts
+      grafana-community:
+        type: helm
+        name: grafana-community
+        url: https://grafana-community.github.io/helm-charts
+      grafana:
+        type: helm
+        name: grafana
+        url: https://grafana.github.io/helm-charts
+      vector:
+        type: helm
+        name: vector
+        url: https://helm.vector.dev
+      unpoller:
+        type: helm
+        name: unpoller
+        url: https://tonylea.github.io/helm-chart-unpoller
+
+  dex:
+    enabled: false
+
+  notifications:
+    enabled: false
+
+  controller:
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+    resources:
+      requests:
+        cpu: 72m
+        memory: 1009Mi
+
+  repoServer:
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+    resources:
+      requests:
+        cpu: 14m
+        memory: 154Mi
+
+  server:
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+    resources:
+      requests:
+        cpu: 5m
+        memory: 48Mi
+
+  redis:
+    resources:
+      requests:
+        cpu: 4m
+        memory: 23Mi
+    exporter:
+      enabled: true
+      resources:
+        requests:
+          cpu: 1m
+          memory: 24Mi
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+
+  applicationSet:
+    metrics:
+      enabled: true
+      serviceMonitor:
+        enabled: true
+    resources:
+      requests:
+        cpu: 5m
+        memory: 46Mi

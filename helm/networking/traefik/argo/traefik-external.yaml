@@ -1,0 +1,14 @@
+namespace: ingress
+valueFiles:
+  - values-external.yaml
+skipCrds: true
+clusterValues:
+  - value: traefik.gateway.name
+    from: gateways.external.name
+  - value: traefik.providers.kubernetesGateway.gateways[0].name
+    from: gateways.external.name
+  - value: traefik.gateway.listeners.web.hostname
+    from: baseDomain
+    format: '*.%s'
+syncOptions:
+  - CreateNamespace=true

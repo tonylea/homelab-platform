@@ -1,0 +1,42 @@
+global:
+  baseDomain: ""
+  gateways:
+    internal:
+      name: ""
+      namespace: ""
+
+grafana-mcp:
+  grafana:
+    url: http://grafana.observability.svc
+    apiKeySecret:
+      name: grafana-claude-token
+      key: token
+
+  serverAuth:
+    token: null
+
+  disableWrite: true
+
+  env:
+    GRAFANA_ORG_ID: "1"
+    OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: http://alloy-receiver.observability.svc:4317
+    OTEL_EXPORTER_OTLP_TRACES_INSECURE: "true"
+
+  extraArgs:
+    - --transport=streamable-http
+
+  metrics:
+    enabled: true
+    port: 9090
+
+  serviceMonitor:
+    enabled: true
+
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+
+httpRoute:
+  subdomain: grafanamcp
+  port: 8000

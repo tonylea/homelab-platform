@@ -1,0 +1,5 @@
+namespace: argocd
+clusterValues:
+  - value: argo-cd.global.domain
+    from: baseDomain
+    format: argo.internal.%s

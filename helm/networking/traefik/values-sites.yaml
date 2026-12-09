@@ -1,0 +1,17 @@
+traefik:
+  providers:
+    file:
+      enabled: true
+      content:
+        http:
+          routers:
+            hp-printer:
+              rule: ""
+              entryPoints: [websecure]
+              tls: {}
+              service: hp-printer
+          services:
+            hp-printer:
+              loadBalancer:
+                servers:
+                  - url: ""

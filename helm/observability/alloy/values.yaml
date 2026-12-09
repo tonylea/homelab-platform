@@ -1,0 +1,21 @@
+global:
+  baseDomain: ""
+  gateways:
+    internal:
+      name: ""
+      namespace: ""
+  loadBalancerIPs:
+    alloy-gateway-external: ""
+
+rbacProfile: none
+
+alloy:
+  crds:
+    create: false
+  rbac:
+    create: false
+  alloy:
+    enableReporting: false
+  serviceMonitor:
+    enabled: true
+    interval: 30s

@@ -1,0 +1,8 @@
+longhorn:
+  httproute:
+    parentRefs:
+      - name: internal-gateway
+        namespace: gateway-namespace
+        sectionName: websecure
+    hostnames:
+      - longhorn.internal.example.invalid

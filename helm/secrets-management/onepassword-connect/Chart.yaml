@@ -1,0 +1,9 @@
+apiVersion: v2
+name: onepassword-connect
+description: 1Password Connect, which serves the 1Password vaults to the cluster without 1Password's rate limits
+type: application
+version: 1.0.0
+dependencies:
+  - name: connect
+    version: 2.4.3
+    repository: https://1password.github.io/connect-helm-charts

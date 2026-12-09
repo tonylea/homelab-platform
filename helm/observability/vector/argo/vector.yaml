@@ -1,0 +1,6 @@
+namespace: observability
+clusterValues:
+  - value: vector.service.annotations.metallb\.io/loadBalancerIPs
+    from: loadBalancerIPs.vector-syslog
+syncOptions:
+  - CreateNamespace=true

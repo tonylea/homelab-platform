@@ -1,0 +1,23 @@
+connect:
+  connect:
+    api:
+      resources:
+        limits: null
+        requests:
+          cpu: 10m
+          memory: 64Mi
+      serviceMonitor:
+        enabled: true
+
+    sync:
+      resources:
+        requests:
+          cpu: 10m
+          memory: 64Mi
+
+  operator:
+    create: false
+
+  acceptanceTests:
+    healthCheck:
+      enabled: false

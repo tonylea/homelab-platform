@@ -1,0 +1,22 @@
+metallb:
+  frrk8s:
+    enabled: false
+
+  prometheus:
+    serviceAccount: alloy-metrics
+    namespace: observability
+    serviceMonitor:
+      enabled: true
+
+  controller:
+    resources:
+      requests:
+        cpu: 2m
+        memory: 121Mi
+
+  speaker:
+    tolerateMaster: false
+    resources:
+      requests:
+        cpu: 7m
+        memory: 48Mi
