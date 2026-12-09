@@ -1,0 +1,16 @@
+*.tgz
+helm/*/*/charts/
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+*.retry
+
+npm-debug.log*
+node_modules/
+
+.DS_Store
+._*

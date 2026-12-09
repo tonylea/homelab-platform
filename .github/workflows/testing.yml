@@ -1,0 +1,53 @@
+name: Testing
+
+on:
+  pull_request:
+
+jobs:
+  changes:
+    uses: tonylea/ci-templates/.github/workflows/changes-homelab-category.yml@v1.5.0
+    with:
+      chart-folders: helm/*/*
+
+  helm-unittest:
+    needs: [changes]
+    if: needs.changes.outputs.charts != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        chart: ${{ fromJSON(needs.changes.outputs.charts) }}
+    uses: tonylea/ci-templates/.github/workflows/testing-helm-unittest.yml@v1.5.0
+    with:
+      working-directory: ${{ matrix.chart }}
+
+  terraform:
+    needs: [changes]
+    if: needs.changes.outputs.terraform != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        workspace: ${{ fromJSON(needs.changes.outputs.terraform) }}
+    uses: tonylea/ci-templates/.github/workflows/testing-terraform.yml@v1.5.0
+    with:
+      working-directory: ${{ matrix.workspace }}
+
+  molecule:
+    needs: [changes]
+    if: needs.changes.outputs.scenarios != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: ${{ fromJSON(needs.changes.outputs.scenarios) }}
+    uses: tonylea/ci-templates/.github/workflows/testing-ansible-molecule.yml@v1.5.0
+    with:
+      working-directory: ansible
+      scenario: ${{ matrix.scenario }}
+
+  testing:
+    needs: [changes, helm-unittest, terraform, molecule]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Every testing job passed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
