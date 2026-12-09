@@ -1,0 +1,9 @@
+apiVersion: v2
+name: argo-cd
+description: Argo CD, which deploys every other chart in this repo and manages itself
+type: application
+version: 1.0.0
+dependencies:
+  - name: argo-cd
+    version: 10.17.0
+    repository: https://argoproj.github.io/argo-helm

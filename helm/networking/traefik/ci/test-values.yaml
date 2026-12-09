@@ -1,0 +1,22 @@
+global:
+  baseDomain: example.invalid
+  gateways:
+    internal:
+      name: internal-gateway
+      namespace: gateway-namespace
+  loadBalancerIPs:
+    traefik-internal: 192.0.2.90
+    traefik-iot: 192.0.2.94
+  multus:
+    iotVlan: iot-network
+  iotVlan:
+    prefixLength: "24"
+    addresses:
+      traefik-iot: 198.51.100.15
+
+dashboardSubdomain: traefik
+
+certificates:
+  - name: internal-wildcard
+    subdomain: "*.internal"
+    issuer: letsencrypt-production

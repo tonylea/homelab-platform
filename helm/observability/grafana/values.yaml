@@ -1,0 +1,80 @@
+global:
+  baseDomain: ""
+  gateways:
+    internal:
+      name: ""
+      namespace: ""
+  storageClasses:
+    longhorn: ""
+
+grafana:
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+
+  rbac:
+    useExistingClusterRole: grafana-configmaps
+
+  persistence:
+    enabled: false
+
+  testFramework:
+    enabled: false
+
+  envValueFrom:
+    GF_DATABASE_PASSWORD:
+      secretKeyRef:
+        name: grafana-postgres-app
+        key: password
+
+  grafana.ini:
+    database:
+      type: postgres
+      host: grafana-postgres-rw:5432
+      name: grafana
+      user: grafana
+      ssl_mode: require
+    server:
+      root_url: https://grafana.internal.{{ .Values.global.baseDomain }}
+    auth.anonymous:
+      enabled: false
+    tracing.opentelemetry.otlp:
+      address: alloy-receiver.observability.svc:4317
+    log:
+      filters: search-manifest-watcher:error,plugins.update.checker:warn
+
+  resources:
+    requests:
+      cpu: 29m
+      memory: 385Mi
+
+  sidecar:
+    resources:
+      requests:
+        cpu: 4m
+        memory: 81Mi
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL
+      resource: configmap
+      watchServerTimeout: 3600
+      watchClientTimeout: 3660
+      env:
+        HEALTH_PORT: "8084"
+    datasources:
+      enabled: true
+      label: grafana_datasource
+      labelValue: "1"
+      searchNamespace: ALL
+      resource: configmap
+      watchServerTimeout: 3600
+      watchClientTimeout: 3660
+      env:
+        HEALTH_PORT: "8082"
+
+  serviceMonitor:
+    enabled: true
+    interval: 30s

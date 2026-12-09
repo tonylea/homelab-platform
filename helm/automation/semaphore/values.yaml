@@ -1,0 +1,43 @@
+global:
+  baseDomain: ""
+  gateways:
+    internal:
+      name: ""
+      namespace: ""
+  storageClasses:
+    longhorn: ""
+
+semaphore:
+  config:
+    forwarded_env_vars:
+      - KUBERNETES_SERVICE_HOST
+      - KUBERNETES_SERVICE_PORT
+
+  image:
+    tag: v2.19.17
+
+  persistence:
+    enabled: false
+
+  database:
+    type: postgres
+    host: semaphore-postgres-rw
+    port: 5432
+    name: semaphore
+    existingSecret: semaphore-postgres-app
+
+  admin:
+    create: true
+    existingSecret: semaphore-admin
+
+  secrets:
+    existingSecret: semaphore-secrets
+
+  runner:
+    existingSecret: semaphore-secrets
+    tokenKey: runnerToken
+
+  resources:
+    requests:
+      cpu: 1m
+      memory: 18Mi

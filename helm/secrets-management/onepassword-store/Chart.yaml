@@ -1,0 +1,5 @@
+apiVersion: v2
+name: onepassword-store
+description: The ClusterSecretStore that gives External Secrets read access to the 1Password vault
+type: application
+version: 1.0.0

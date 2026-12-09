@@ -1,0 +1,60 @@
+longhorn:
+  global:
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+
+  preUpgradeChecker:
+    jobEnabled: false
+
+  persistence:
+    defaultClassReplicaCount: 2
+
+  csi:
+    snapshotterReplicaCount: "0"
+
+  defaultSettings:
+    deletingConfirmationFlag: false
+    taintToleration: node-role.kubernetes.io/control-plane:NoSchedule
+    createDefaultDiskLabeledNodes: true
+    defaultReplicaCount: '{"v1":"2","v2":"2"}'
+    replicaAutoBalance: best-effort
+    storageMinimalAvailablePercentage: 10
+    storageReservedPercentageForDefaultDisk: 0
+    guaranteedInstanceManagerCPU: '{"v1":"2","v2":"2"}'
+    systemManagedCSIComponentsResourceLimits: |-
+      {
+        "csi-attacher": {"requests": {"cpu": "1m", "memory": "11Mi"}},
+        "csi-provisioner": {"requests": {"cpu": "2m", "memory": "22Mi"}},
+        "csi-resizer": {"requests": {"cpu": "1m", "memory": "11Mi"}},
+        "csi-snapshotter": {"requests": {"cpu": "1m", "memory": "11Mi"}},
+        "longhorn-csi-plugin": {"requests": {"cpu": "1m", "memory": "16Mi"}},
+        "node-driver-registrar": {"requests": {"cpu": "1m", "memory": "12Mi"}},
+        "longhorn-liveness-probe": {"requests": {"cpu": "1m", "memory": "23Mi"}}
+      }
+
+  longhornManager:
+    resources:
+      requests:
+        cpu: 28m
+        memory: 176Mi
+
+  longhornGlobalManager:
+    resources:
+      requests:
+        cpu: 4m
+        memory: 31Mi
+
+  metrics:
+    serviceMonitor:
+      enabled: true
+
+  httproute:
+    enabled: true
+    parentRefs:
+      - name: ""
+        namespace: ""
+        sectionName: websecure
+    hostnames:
+      - ""

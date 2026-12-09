@@ -1,0 +1,9 @@
+apiVersion: v2
+name: grafana-mcp
+description: Grafana's MCP server, giving Claude read-only queries over Grafana's data sources
+type: application
+version: 1.0.0
+dependencies:
+  - name: grafana-mcp
+    version: 0.41.0
+    repository: https://grafana-community.github.io/helm-charts

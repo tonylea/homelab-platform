@@ -1,0 +1,9 @@
+apiVersion: v2
+name: cloudflared
+description: cloudflared, which connects the homelab Cloudflare Tunnel to the cluster
+type: application
+version: 1.0.0
+dependencies:
+  - name: cloudflared
+    version: 1.0.0
+    repository: https://tonylea.github.io/helm-chart-cloudflared

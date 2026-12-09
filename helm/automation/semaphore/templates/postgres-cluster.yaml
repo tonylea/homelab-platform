@@ -1,0 +1,19 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: semaphore-postgres
+  namespace: {{ .Release.Namespace }}
+spec:
+  instances: 1
+  enablePDB: false
+  bootstrap:
+    initdb:
+      database: semaphore
+      owner: semaphore
+  storage:
+    size: 5Gi
+    storageClass: {{ required "global.storageClasses.longhorn is required" .Values.global.storageClasses.longhorn }}
+  resources:
+    requests:
+      cpu: 25m
+      memory: 75Mi

@@ -1,0 +1,9 @@
+apiVersion: v2
+name: semaphore
+description: Semaphore UI, which runs the Ansible playbooks that manage the nodes
+type: application
+version: 1.0.0
+dependencies:
+  - name: semaphore
+    version: 16.2.2
+    repository: https://semaphoreui.github.io/charts

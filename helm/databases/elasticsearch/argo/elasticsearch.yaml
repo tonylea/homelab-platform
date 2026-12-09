@@ -1,0 +1,7 @@
+namespace: elasticsearch
+clusterValues:
+  - value: eck-elasticsearch.nodeSets[0].volumeClaimTemplates[0].spec.storageClassName
+    from: storageClasses.longhorn
+syncOptions:
+  - CreateNamespace=true
+  - SkipDryRunOnMissingResource=true

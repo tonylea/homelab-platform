@@ -1,0 +1,133 @@
+rbacProfile: none
+
+alloy:
+  alloy:
+    extraPorts:
+      - name: remote-write
+        port: 9090
+        targetPort: 9090
+      - name: loki-push
+        port: 3100
+        targetPort: 3100
+      - name: otlp-grpc
+        port: 4317
+        targetPort: 4317
+      - name: otlp-http
+        port: 4318
+        targetPort: 4318
+    resources:
+      requests:
+        cpu: 8m
+        memory: 128Mi
+    configMap:
+      content: |
+        // Metrics: Prometheus remote write in, remote write out.
+        prometheus.remote_write "prometheus" {
+          endpoint {
+            url = "http://kube-prometheus-stack-prometheus.observability.svc:9090/api/v1/write"
+          }
+          external_labels = {
+            cluster = "k3s",
+          }
+        }
+
+        prometheus.receive_http "remote_write" {
+          http {
+            listen_address = "0.0.0.0"
+            listen_port    = 9090
+          }
+          forward_to = [prometheus.remote_write.prometheus.receiver]
+        }
+
+        // Logs: Loki's push API in, push out. Each line keeps the time it was written.
+        loki.write "loki" {
+          endpoint {
+            url = "http://loki.observability.svc:3100/loki/api/v1/push"
+          }
+        }
+
+        loki.process "cluster" {
+          stage.static_labels {
+            values = {
+              cluster = "k3s",
+            }
+          }
+          forward_to = [loki.write.loki.receiver]
+        }
+
+        loki.source.api "push" {
+          http {
+            listen_address = "0.0.0.0"
+            listen_port    = 3100
+          }
+          use_incoming_timestamp = true
+          forward_to             = [loki.process.cluster.receiver]
+        }
+
+        // OTLP: traces go on as OTLP; metrics and logs from anything that only
+        // speaks OTLP are converted here and continue as remote write and push.
+        otelcol.receiver.otlp "otlp" {
+          grpc {
+            endpoint = "0.0.0.0:4317"
+          }
+          http {
+            endpoint = "0.0.0.0:4318"
+          }
+          output {
+            metrics = [otelcol.exporter.prometheus.otlp.input]
+            logs    = [otelcol.exporter.loki.otlp.input]
+            traces  = [otelcol.processor.transform.cluster.input]
+          }
+        }
+
+        otelcol.exporter.prometheus "otlp" {
+          forward_to = [prometheus.remote_write.prometheus.receiver]
+        }
+
+        otelcol.exporter.loki "otlp" {
+          forward_to = [loki.process.cluster.receiver]
+        }
+
+        otelcol.processor.transform "cluster" {
+          error_mode = "ignore"
+          trace_statements {
+            context    = "resource"
+            statements = ["set(attributes[\"cluster\"], \"k3s\")"]
+          }
+          output {
+            traces = [otelcol.processor.batch.traces.input]
+          }
+        }
+
+        otelcol.processor.batch "traces" {
+          output {
+            traces = [otelcol.exporter.otlp.tempo.input]
+          }
+        }
+
+        otelcol.exporter.otlp "tempo" {
+          client {
+            endpoint = "tempo.observability.svc:4317"
+            tls {
+              insecure = true
+            }
+          }
+        }
+
+  configReloader:
+    resources:
+      requests:
+        cpu: 1m
+        memory: 12Mi
+
+  controller:
+    type: deployment
+    replicas: 2
+    affinity:
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: alloy
+                app.kubernetes.io/instance: alloy-gateway-internal

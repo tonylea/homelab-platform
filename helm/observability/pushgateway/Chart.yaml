@@ -1,0 +1,9 @@
+apiVersion: v2
+name: pushgateway
+description: The Prometheus Pushgateway, holding the run metrics that short-lived jobs push for Prometheus to scrape
+type: application
+version: 1.0.0
+dependencies:
+  - name: prometheus-pushgateway
+    version: 3.10.1
+    repository: https://prometheus-community.github.io/helm-charts

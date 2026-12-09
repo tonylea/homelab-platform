@@ -1,0 +1,16 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: semaphore
+  namespace: {{ .Release.Namespace }}
+spec:
+  parentRefs:
+    - name: {{ required "global.gateways.internal.name is required" .Values.global.gateways.internal.name }}
+      namespace: {{ required "global.gateways.internal.namespace is required" .Values.global.gateways.internal.namespace }}
+      sectionName: websecure
+  hostnames:
+    - semaphore.internal.{{ required "global.baseDomain is required" .Values.global.baseDomain }}
+  rules:
+    - backendRefs:
+        - name: semaphore
+          port: 3000

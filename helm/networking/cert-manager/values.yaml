@@ -1,0 +1,28 @@
+cert-manager:
+  crds:
+    enabled: true
+
+  prometheus:
+    servicemonitor:
+      enabled: true
+      interval: 30s
+
+  dns01RecursiveNameservers: "1.1.1.1:53,1.0.0.1:53"
+  dns01RecursiveNameserversOnly: true
+
+  resources:
+    requests:
+      cpu: 1m
+      memory: 44Mi
+
+  webhook:
+    resources:
+      requests:
+        cpu: 1m
+        memory: 34Mi
+
+  cainjector:
+    resources:
+      requests:
+        cpu: 1m
+        memory: 63Mi

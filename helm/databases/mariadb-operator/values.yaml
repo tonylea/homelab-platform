@@ -1,0 +1,20 @@
+mariadb-operator:
+  metrics:
+    enabled: true
+
+  resources:
+    requests:
+      cpu: 2m
+      memory: 77Mi
+
+  webhook:
+    resources:
+      requests:
+        cpu: 1m
+        memory: 32Mi
+
+  certController:
+    resources:
+      requests:
+        cpu: 1m
+        memory: 41Mi

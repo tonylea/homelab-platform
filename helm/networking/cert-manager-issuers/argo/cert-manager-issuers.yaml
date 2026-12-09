@@ -1,0 +1,4 @@
+namespace: ingress
+syncOptions:
+  - CreateNamespace=true
+  - SkipDryRunOnMissingResource=true

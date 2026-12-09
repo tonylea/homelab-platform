@@ -1,0 +1,14 @@
+eck-operator:
+  config:
+    metrics:
+      port: "8080"
+      secureMode:
+        enabled: true
+
+  serviceMonitor:
+    enabled: true
+
+  resources:
+    requests:
+      cpu: 5m
+      memory: 76Mi

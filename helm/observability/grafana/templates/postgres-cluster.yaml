@@ -1,0 +1,19 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: grafana-postgres
+  namespace: {{ .Release.Namespace }}
+spec:
+  instances: 1
+  enablePDB: false
+  bootstrap:
+    initdb:
+      database: grafana
+      owner: grafana
+  storage:
+    size: 2Gi
+    storageClass: {{ required "global.storageClasses.longhorn is required" .Values.global.storageClasses.longhorn }}
+  resources:
+    requests:
+      cpu: 15m
+      memory: 90Mi

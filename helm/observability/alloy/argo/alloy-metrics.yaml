@@ -1,0 +1,5 @@
+namespace: observability
+valueFiles:
+  - values-metrics.yaml
+syncOptions:
+  - CreateNamespace=true
