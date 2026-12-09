@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: networking
+  namespace: argocd
+  labels:
+    homelab/applicationset-template: "true"
+spec:
+  generators:
+    - matrix:
+        generators:
+          - clusters:
+              selector:
+                matchLabels:
+                  argocd.argoproj.io/secret-type: cluster
+          - git:
+              repoURL: git@github.com:tonylea/homelab-platform.git
+              revision: ">=1.0.0"
+              files:
+                - path: helm/networking/*/argo/*.yaml
