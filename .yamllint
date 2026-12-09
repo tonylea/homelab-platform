@@ -3,7 +3,7 @@ extends: default
 
 ignore: |
   node_modules/
-  helm/*/templates/
+  helm/*/*/templates/
   ansible/
 
 rules:
