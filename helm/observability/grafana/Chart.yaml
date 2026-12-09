@@ -1,0 +1,9 @@
+apiVersion: v2
+name: grafana
+description: Grafana, the UI over Prometheus, Loki, Tempo and Alertmanager, with its data sources provisioned from git
+type: application
+version: 1.0.0
+dependencies:
+  - name: grafana
+    version: 14.4.0
+    repository: https://grafana-community.github.io/helm-charts

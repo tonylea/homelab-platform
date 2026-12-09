@@ -1,0 +1,23 @@
+apiVersion: k8s.mariadb.com/v1alpha1
+kind: MariaDB
+metadata:
+  name: mariadb
+  namespace: {{ .Release.Namespace }}
+spec:
+  rootPasswordSecretKeyRef:
+    name: mariadb-root
+    key: password
+  storage:
+    size: 5Gi
+    storageClassName: {{ required "global.storageClasses.longhorn is required" .Values.global.storageClasses.longhorn }}
+  resources:
+    requests:
+      cpu: 31m
+      memory: 360Mi
+  metrics:
+    enabled: true
+    exporter:
+      resources:
+        requests:
+          cpu: 2m
+          memory: 17Mi

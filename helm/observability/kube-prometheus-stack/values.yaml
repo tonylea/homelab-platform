@@ -1,0 +1,154 @@
+global:
+  baseDomain: ""
+  gateways:
+    internal:
+      name: ""
+      namespace: ""
+
+kube-prometheus-stack:
+  crds:
+    enabled: false
+
+  defaultRules:
+    labels:
+      observability/rules: load
+    rules:
+      alertmanager: false
+      etcd: false
+      configReloaders: false
+      general: false
+      kubeApiserverSlos: false
+      kubeControllerManager: false
+      kubeProxy: false
+      kubeSchedulerAlerting: false
+      kubeStateMetrics: false
+      kubernetesApps: false
+      kubernetesResources: false
+      kubernetesStorage: false
+      kubernetesSystem: false
+      network: false
+      nodeExporterAlerting: false
+      prometheus: false
+      prometheusOperator: false
+
+  grafana:
+    enabled: false
+    forceDeployDashboards: true
+
+  kubeScheduler:
+    enabled: false
+  kubeControllerManager:
+    enabled: false
+  kubeProxy:
+    enabled: false
+  kubeEtcd:
+    enabled: false
+
+  kubelet:
+    serviceMonitor:
+      cAdvisorInterval: 30s
+      resourceInterval: 30s
+      metricRelabelings:
+        - action: drop
+          sourceLabels: [__name__, le]
+          regex: (csi_operations|storage_operation_duration)_seconds_bucket;(0.25|2.5|15|25|120|600)(\.0)?
+        - action: drop
+          sourceLabels: [__name__]
+          regex: (apiserver|apiextensions|aggregator|authentication|authorization|etcd|field_validation|scheduler|workqueue|node_collector|endpoint_slice|endpoint_slice_mirroring|replicaset_controller|cronjob_controller|job_controller|garbagecollector_controller|ttl_after_finished_controller|root_ca_cert_publisher|ephemeral_volume_controller|node_ipam_controller|service_controller|attachdetach_controller|pv_collector)_.*
+
+  prometheusOperator:
+    admissionWebhooks:
+      certManager:
+        enabled: true
+      patch:
+        enabled: false
+    kubeletEndpointsEnabled: false
+    kubeletEndpointSliceEnabled: true
+    resources:
+      requests:
+        cpu: 7m
+        memory: 53Mi
+    prometheusConfigReloader:
+      resources:
+        requests:
+          cpu: 1m
+          memory: 22Mi
+
+  prometheus:
+    prometheusSpec:
+      retention: 30d
+      retentionSize: 16GB
+      enableRemoteWriteReceiver: true
+      enableFeatures:
+        - exemplar-storage
+      serviceMonitorSelector: &none
+        matchLabels:
+          observability/prometheus-scrape: never
+      podMonitorSelector: *none
+      probeSelector: *none
+      scrapeConfigSelector: *none
+      ruleSelectorNilUsesHelmValues: false
+      ruleNamespaceSelector: {}
+      ruleSelector:
+        matchLabels:
+          observability/rules: load
+      tracingConfig:
+        clientType: grpc
+        endpoint: alloy-receiver.observability.svc:4317
+        insecure: true
+        samplingFraction: "0"
+      resources:
+        requests:
+          cpu: 178m
+          memory: 966Mi
+      storageSpec:
+        volumeClaimTemplate:
+          spec:
+            accessModes: [ReadWriteOnce]
+            resources:
+              requests:
+                storage: 20Gi
+
+  alertmanager:
+    tplConfig: true
+    config:
+      route:
+        receiver: pagerduty
+        group_by: [pagerduty_service, alertname, severity]
+        routes:
+          - receiver: unlabelled
+            matchers:
+              - pagerduty_service = ""
+      receivers:
+        - name: pagerduty
+          pagerduty_configs:
+            - routing_key_file: /etc/alertmanager/secrets/pagerduty-routing-key/routing-key
+              url: https://events.pagerduty.com/v2/enqueue
+              component: "{{ `{{ .CommonLabels.pagerduty_service }}` }}"
+              severity: '{{ `{{ if eq .CommonLabels.severity "critical" "error" "warning" "info" }}{{ .CommonLabels.severity }}{{ else }}error{{ end }}` }}'
+              client_url: 'https://grafana.internal.{{ .Values.global.baseDomain }}/alerting/groups?alertmanager=Alertmanager&queryString={{ `{{ printf "pagerduty_service=%q,alertname=%q,severity=%q" .CommonLabels.pagerduty_service .CommonLabels.alertname .CommonLabels.severity | urlquery }}` }}'
+        - name: unlabelled
+    alertmanagerSpec:
+      resources:
+        requests:
+          cpu: 1m
+          memory: 28Mi
+      storage:
+        volumeClaimTemplate:
+          spec:
+            accessModes: [ReadWriteOnce]
+            resources:
+              requests:
+                storage: 1Gi
+
+  kube-state-metrics:
+    resources:
+      requests:
+        cpu: 6m
+        memory: 29Mi
+
+  prometheus-node-exporter:
+    resources:
+      requests:
+        cpu: 3m
+        memory: 12Mi

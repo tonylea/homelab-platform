@@ -1,0 +1,5 @@
+namespace: observability
+valueFiles:
+  - values-events.yaml
+syncOptions:
+  - CreateNamespace=true

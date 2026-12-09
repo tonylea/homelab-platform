@@ -1,0 +1,7 @@
+namespace: observability
+clusterValues:
+  - value: unpoller.controllerUrl
+    from: infraDomain
+    format: https://ucg.internal.%s
+syncOptions:
+  - CreateNamespace=true

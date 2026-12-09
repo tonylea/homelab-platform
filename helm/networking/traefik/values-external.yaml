@@ -1,0 +1,61 @@
+grafanaDashboard: false
+dashboardSubdomain: traefikexternal
+
+traefik:
+  api:
+    insecure: true
+
+  providers:
+    kubernetesGateway:
+      enabled: true
+      gateways:
+        - name: ""
+    kubernetesCRD:
+      enabled: false
+    kubernetesIngress:
+      enabled: false
+
+  ingressClass:
+    enabled: false
+
+  metrics:
+    prometheus:
+      service:
+        enabled: true
+      serviceMonitor:
+        enabled: true
+
+  tracing:
+    otlp:
+      enabled: true
+      grpc:
+        enabled: true
+        endpoint: alloy-receiver.observability.svc:4317
+        insecure: true
+
+  gatewayClass:
+    name: traefik-external
+
+  gateway:
+    name: ""
+    listeners:
+      web:
+        port: 8000
+        hostname: ""
+        protocol: HTTP
+        namespacePolicy:
+          from: All
+
+  ports:
+    websecure:
+      expose:
+        default: false
+
+  service:
+    spec:
+      type: ClusterIP
+
+  resources:
+    requests:
+      cpu: 5m
+      memory: 168Mi

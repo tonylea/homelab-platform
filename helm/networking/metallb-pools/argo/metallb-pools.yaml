@@ -1,0 +1,4 @@
+namespace: metallb-system
+syncOptions:
+  - CreateNamespace=true
+  - SkipDryRunOnMissingResource=true

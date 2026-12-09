@@ -1,0 +1,5 @@
+apiVersion: v2
+name: metallb-pools
+description: The address pool MetalLB hands out IPs from, and its L2 advertisement
+type: application
+version: 1.0.0

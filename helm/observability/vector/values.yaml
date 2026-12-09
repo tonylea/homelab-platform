@@ -1,0 +1,129 @@
+vector:
+  role: Stateless-Aggregator
+
+  replicas: 2
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - topologyKey: kubernetes.io/hostname
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: vector
+              app.kubernetes.io/instance: vector
+
+  resources:
+    requests:
+      cpu: 3m
+      memory: 99Mi
+
+  service:
+    type: LoadBalancer
+    externalTrafficPolicy: Local
+    ports:
+      - name: syslog
+        port: 514
+        targetPort: 514
+        protocol: UDP
+
+  livenessProbe:
+    grpc:
+      port: 8686
+  readinessProbe:
+    grpc:
+      port: 8686
+
+  podMonitor:
+    enabled: true
+
+  customConfig:
+    data_dir: /vector-data-dir
+    api:
+      enabled: true
+      address: 0.0.0.0:8686
+
+    sources:
+      syslog:
+        type: socket
+        mode: udp
+        address: 0.0.0.0:514
+      internal_metrics:
+        type: internal_metrics
+
+    transforms:
+      syslog_parse:
+        type: remap
+        inputs: [syslog]
+        source: |
+          raw = strip_whitespace(to_string(.message) ?? "")
+          host = "unknown"
+          message = raw
+          metadata = {"source_ip": to_string(.host) ?? "unknown"}
+
+          # parse_cef skips anything before the CEF header.
+          cef, cef_err = parse_cef(raw)
+
+          parsed, err = parse_syslog(raw)
+          if err == null {
+            if is_string(parsed.hostname) && parsed.hostname != "" {
+              host = parsed.hostname
+            }
+            message = string(parsed.message) ?? raw
+            if is_string(parsed.facility) {
+              metadata.facility = parsed.facility
+            }
+            appname = parsed.appname
+            # UniFi OS repeats its hostname where the program belongs, leaving "program[pid]: " at the start of the message.
+            if is_string(appname) && appname == parsed.hostname {
+              program, program_err = parse_regex(message, r'^(?P<name>[^\s\[:]+)(?:\[\d+\])?: (?P<rest>.*)$')
+              if program_err == null {
+                appname = program.name
+                message = program.rest
+              }
+            }
+            # UniFi's CEF lines have no PRI, so parse_syslog reads "CEF" as their program; they get no appname.
+            if is_string(appname) && cef_err != null {
+              metadata.appname = appname
+            }
+            if is_string(parsed.severity) {
+              metadata.severity = parsed.severity
+              # Loki only recognises some of syslog's names, so the most serious would show as unknown levels.
+              levels = {
+                "emerg": "fatal",
+                "alert": "critical",
+                "crit": "critical",
+                "err": "error",
+                "warning": "warn",
+                "notice": "info",
+                "info": "info",
+                "debug": "debug"
+              }
+              level = get(levels, [parsed.severity]) ?? null
+              if is_string(level) {
+                metadata.detected_level = level
+              }
+            }
+          }
+
+          # A CEF line's fields go to Loki as JSON, for LogQL's json parser.
+          if cef_err == null {
+            message = encode_json(cef)
+          }
+
+          . = {"message": message, "host": host, "metadata": metadata, "timestamp": now()}
+
+    sinks:
+      loki:
+        type: loki
+        inputs: [syslog_parse]
+        endpoint: http://alloy-gateway-external.observability.svc:3100
+        encoding:
+          codec: text
+        labels:
+          job: syslog
+          host: '{{ "{{ host }}" }}'
+        structured_metadata:
+          "*": '{{ "{{ metadata }}" }}'
+      prom_exporter:
+        type: prometheus_exporter
+        inputs: [internal_metrics]
+        address: 0.0.0.0:9598

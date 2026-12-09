@@ -1,0 +1,4 @@
+namespace: elastic-system
+syncOptions:
+  - CreateNamespace=true
+  - ServerSideApply=true

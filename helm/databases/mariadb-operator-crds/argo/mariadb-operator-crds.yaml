@@ -1,0 +1,4 @@
+namespace: mariadb-operator
+syncOptions:
+  - CreateNamespace=true
+  - ServerSideApply=true

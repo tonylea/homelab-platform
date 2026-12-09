@@ -1,0 +1,24 @@
+tempo:
+  tempo:
+    retention: 168h
+    reportingEnabled: false
+    metricsGenerator:
+      enabled: true
+      remoteWriteUrl: http://alloy-gateway-internal.observability.svc:9090/api/v1/metrics/write
+    overrides:
+      defaults:
+        metrics_generator:
+          processors:
+            - service-graphs
+            - span-metrics
+    resources:
+      requests:
+        cpu: 32m
+        memory: 282Mi
+
+  persistence:
+    enabled: true
+    size: 10Gi
+
+  serviceMonitor:
+    enabled: true

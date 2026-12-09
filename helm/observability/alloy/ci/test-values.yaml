@@ -1,0 +1,8 @@
+global:
+  baseDomain: example.invalid
+  gateways:
+    internal:
+      name: internal-gateway
+      namespace: gateway-namespace
+  loadBalancerIPs:
+    alloy-gateway-external: 192.0.2.91

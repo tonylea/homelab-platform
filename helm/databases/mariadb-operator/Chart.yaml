@@ -1,0 +1,9 @@
+apiVersion: v2
+name: mariadb-operator
+description: The mariadb-operator, which runs the shared MariaDB server and each app's database, user and grants on it
+type: application
+version: 1.0.0
+dependencies:
+  - name: mariadb-operator
+    version: 26.10.2
+    repository: https://mariadb-operator.github.io/mariadb-operator

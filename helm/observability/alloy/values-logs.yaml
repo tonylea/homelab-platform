@@ -1,0 +1,164 @@
+rbacProfile: logs
+
+alloy:
+  alloy:
+    storagePath: /var/lib/alloy-logs
+    mounts:
+      varlog: true
+      extra:
+        - name: run-log-journal
+          mountPath: /run/log/journal
+          readOnly: true
+        - name: positions
+          mountPath: /var/lib/alloy-logs
+        - name: machine-id
+          mountPath: /etc/machine-id
+          readOnly: true
+    extraEnv:
+      - name: NODE_NAME
+        valueFrom:
+          fieldRef:
+            fieldPath: spec.nodeName
+    resources:
+      requests:
+        cpu: 17m
+        memory: 123Mi
+    configMap:
+      content: |
+        loki.write "gateway" {
+          endpoint {
+            url = "http://alloy-gateway-internal.observability.svc:3100/loki/api/v1/push"
+          }
+        }
+
+        // Pod logs: this node's pods, read from the files the kubelet writes.
+        discovery.kubernetes "pods" {
+          role = "pod"
+          selectors {
+            role  = "pod"
+            field = "spec.nodeName=" + sys.env("NODE_NAME")
+          }
+        }
+
+        discovery.relabel "pod_logs" {
+          targets = discovery.kubernetes.pods.targets
+
+          rule {
+            source_labels = ["__meta_kubernetes_namespace"]
+            target_label  = "namespace"
+          }
+          rule {
+            source_labels = ["__meta_kubernetes_pod_name"]
+            target_label  = "pod"
+          }
+          rule {
+            source_labels = ["__meta_kubernetes_pod_container_name"]
+            target_label  = "container"
+          }
+          rule {
+            target_label = "node"
+            replacement  = sys.env("NODE_NAME")
+          }
+          rule {
+            target_label = "job"
+            replacement  = "pod-logs"
+          }
+          rule {
+            source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_name", "__meta_kubernetes_pod_uid"]
+            separator     = "_"
+            target_label  = "__pod_dir"
+          }
+          rule {
+            source_labels = ["__pod_dir", "__meta_kubernetes_pod_container_name"]
+            separator     = "/"
+            replacement   = "/var/log/pods/$1/*.log"
+            target_label  = "__path__"
+          }
+        }
+
+        local.file_match "pod_logs" {
+          path_targets = discovery.relabel.pod_logs.output
+        }
+
+        loki.source.file "pod_logs" {
+          targets    = local.file_match.pod_logs.targets
+          forward_to = [loki.process.pod_logs.receiver]
+        }
+
+        // The pod's name changes on every restart, so it is structured
+        // metadata, not a label.
+        loki.process "pod_logs" {
+          stage.cri {}
+          // Plex logs at DEBUG by default; those lines stay in its own log files.
+          stage.match {
+            selector            = "{namespace=\"media\", container=\"plex-logs\"} |= \" DEBUG - \""
+            action              = "drop"
+            drop_counter_reason = "plex_debug"
+          }
+          stage.structured_metadata {
+            values = {
+              pod = "pod",
+            }
+          }
+          stage.label_drop {
+            values = ["pod", "filename", "stream"]
+          }
+          forward_to = [loki.write.gateway.receiver]
+        }
+
+        // The journal: with no path, both /var/log/journal and /run/log/journal.
+        loki.relabel "journal" {
+          forward_to = []
+          rule {
+            source_labels = ["__journal__systemd_unit"]
+            target_label  = "unit"
+          }
+        }
+
+        loki.source.journal "journal" {
+          relabel_rules = loki.relabel.journal.rules
+          labels = {
+            job  = "journal",
+            node = sys.env("NODE_NAME"),
+          }
+          forward_to = [loki.process.journal.receiver]
+        }
+
+        loki.process "journal" {
+          stage.structured_metadata {
+            values = {
+              unit = "unit",
+            }
+          }
+          stage.label_drop {
+            values = ["unit"]
+          }
+          forward_to = [loki.write.gateway.receiver]
+        }
+
+  configReloader:
+    resources:
+      requests:
+        cpu: 1m
+        memory: 8Mi
+
+  controller:
+    type: daemonset
+    tolerations:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+        effect: NoSchedule
+    volumes:
+      extra:
+        - name: run-log-journal
+          hostPath:
+            path: /run/log/journal
+            type: DirectoryOrCreate
+        - name: positions
+          hostPath:
+            path: /var/lib/alloy-logs
+            type: DirectoryOrCreate
+        - name: machine-id
+          hostPath:
+            path: /etc/machine-id
+            type: File

@@ -1,0 +1,5 @@
+apiVersion: v2
+name: gateway-api-crds
+description: The Gateway API standard channel CRDs, v1.6.3, the version the pinned Traefik documents
+type: application
+version: 1.0.0

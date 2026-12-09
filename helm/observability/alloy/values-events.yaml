@@ -1,0 +1,45 @@
+rbacProfile: events
+
+httpRoute:
+  subdomain: alloy-events
+
+alloy:
+  alloy:
+    resources:
+      requests:
+        cpu: 4m
+        memory: 82Mi
+    configMap:
+      content: |
+        loki.write "gateway" {
+          endpoint {
+            url = "http://alloy-gateway-internal.observability.svc:3100/loki/api/v1/push"
+          }
+        }
+
+        loki.source.kubernetes_events "events" {
+          log_format = "logfmt"
+          forward_to = [loki.process.events.receiver]
+        }
+
+        loki.process "events" {
+          stage.static_labels {
+            values = {
+              job = "events",
+            }
+          }
+          stage.label_drop {
+            values = ["instance"]
+          }
+          forward_to = [loki.write.gateway.receiver]
+        }
+
+  configReloader:
+    resources:
+      requests:
+        cpu: 1m
+        memory: 7Mi
+
+  controller:
+    type: deployment
+    replicas: 1

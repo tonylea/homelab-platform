@@ -1,0 +1,9 @@
+apiVersion: v2
+name: metallb
+description: MetalLB, which gives LoadBalancer Services an IP on the nodes' network in L2 mode
+type: application
+version: 1.0.0
+dependencies:
+  - name: metallb
+    version: 0.16.2
+    repository: https://metallb.github.io/metallb

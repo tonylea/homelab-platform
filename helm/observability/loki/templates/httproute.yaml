@@ -1,0 +1,32 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: loki
+  namespace: {{ .Release.Namespace }}
+spec:
+  parentRefs:
+    - name: {{ required "global.gateways.internal.name is required" .Values.global.gateways.internal.name }}
+      namespace: {{ required "global.gateways.internal.namespace is required" .Values.global.gateways.internal.namespace }}
+      sectionName: websecure
+  hostnames:
+    - {{ printf "%s.internal.%s" "loki" (required "global.baseDomain is required" .Values.global.baseDomain) | quote }}
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /loki/api/v1/query
+        - path:
+            type: Exact
+            value: /loki/api/v1/query_range
+        - path:
+            type: Exact
+            value: /loki/api/v1/labels
+        - path:
+            type: PathPrefix
+            value: /loki/api/v1/label
+        - path:
+            type: Exact
+            value: /loki/api/v1/series
+      backendRefs:
+        - name: loki
+          port: 3100

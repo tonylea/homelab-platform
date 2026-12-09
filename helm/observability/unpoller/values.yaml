@@ -1,0 +1,11 @@
+unpoller:
+  credentialsSecret: unpoller-unifi
+
+  resources:
+    requests:
+      cpu: 6m
+      memory: 35Mi
+
+  serviceMonitor:
+    labels:
+      observability/scope: external

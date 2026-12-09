@@ -1,0 +1,9 @@
+apiVersion: v2
+name: unpoller
+description: unpoller, which polls the UCG's API and exports the UniFi network's metrics to Prometheus
+type: application
+version: 1.0.0
+dependencies:
+  - name: unpoller
+    version: 2.0.0
+    repository: https://tonylea.github.io/helm-chart-unpoller

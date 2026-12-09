@@ -1,0 +1,73 @@
+rbacProfile: metrics
+
+httpRoute:
+  subdomain: alloy-metrics
+
+alloy:
+  alloy:
+    clustering:
+      enabled: false
+    resources:
+      requests:
+        cpu: 148m
+        memory: 932Mi
+    mounts:
+      extra:
+        - name: wal
+          mountPath: /tmp/alloy
+    configMap:
+      content: |
+        prometheus.remote_write "prometheus" {
+          endpoint {
+            url = "http://kube-prometheus-stack-prometheus.observability.svc:9090/api/v1/write"
+          }
+          external_labels = {
+            cluster = "k3s",
+          }
+        }
+
+        // MetalLB's ServiceMonitor authenticates with a token file.
+        prometheus.operator.servicemonitors "in_cluster" {
+          forward_to                  = [prometheus.remote_write.prometheus.receiver]
+          allow_arbitrary_file_access = true
+          kubernetes_role             = "endpointslice"
+          selector {
+            match_expression {
+              key      = "observability/scope"
+              operator = "NotIn"
+              values   = ["external"]
+            }
+          }
+          scrape {
+            default_scrape_interval = "30s"
+          }
+        }
+
+        prometheus.operator.podmonitors "in_cluster" {
+          forward_to = [prometheus.remote_write.prometheus.receiver]
+          selector {
+            match_expression {
+              key      = "observability/scope"
+              operator = "NotIn"
+              values   = ["external"]
+            }
+          }
+          scrape {
+            default_scrape_interval = "30s"
+          }
+        }
+
+  configReloader:
+    resources:
+      requests:
+        cpu: 1m
+        memory: 8Mi
+
+  controller:
+    type: statefulset
+    replicas: 1
+    volumes:
+      extra:
+        - name: wal
+          emptyDir:
+            sizeLimit: 2Gi

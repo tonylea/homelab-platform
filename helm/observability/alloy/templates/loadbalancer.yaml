@@ -1,0 +1,26 @@
+{{- /*
+A LoadBalancer with only the data ports, so Alloy's UI port (and its /-/reload
+and support-bundle endpoints) stays on the chart's ordinary in-cluster Service.
+*/ -}}
+{{- with .Values.loadBalancer }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $.Release.Name }}-lb
+  namespace: {{ $.Release.Namespace }}
+  annotations:
+    metallb.io/loadBalancerIPs: {{ required (printf "global.loadBalancerIPs.%s is required" $.Release.Name) (index $.Values.global.loadBalancerIPs $.Release.Name) }}
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: alloy
+    app.kubernetes.io/instance: {{ $.Release.Name }}
+  ports:
+    {{- range .ports }}
+    - name: {{ .name }}
+      port: {{ .port }}
+      targetPort: {{ .port }}
+      protocol: TCP
+    {{- end }}
+{{- end }}

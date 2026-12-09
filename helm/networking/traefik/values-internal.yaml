@@ -1,0 +1,71 @@
+certificates:
+  - name: internal-wildcard
+    subdomain: "*.internal"
+    issuer: letsencrypt-production
+
+grafanaDashboard: true
+dashboardSubdomain: traefik
+
+traefik:
+  api:
+    insecure: true
+
+  providers:
+    kubernetesGateway:
+      enabled: true
+      gateways:
+        - name: ""
+    kubernetesCRD:
+      enabled: false
+    kubernetesIngress:
+      enabled: false
+
+  ingressClass:
+    enabled: false
+
+  metrics:
+    prometheus:
+      service:
+        enabled: true
+      serviceMonitor:
+        enabled: true
+
+  tracing:
+    otlp:
+      enabled: true
+      grpc:
+        enabled: true
+        endpoint: alloy-receiver.observability.svc:4317
+        insecure: true
+
+  gateway:
+    name: ""
+    listeners:
+      web: null
+      websecure:
+        port: 8443
+        hostname: ""
+        protocol: HTTPS
+        namespacePolicy:
+          from: All
+        certificateRefs:
+          - name: internal-wildcard-tls
+
+  ports:
+    web:
+      http:
+        redirections:
+          entryPoint:
+            to: websecure
+            scheme: https
+
+  service:
+    annotations:
+      metallb.io/loadBalancerIPs: '{{ index .Values.global.loadBalancerIPs "traefik-internal" }}'
+    spec:
+      externalTrafficPolicy: Local
+
+  resources:
+    requests:
+      cpu: 6m
+      memory: 168Mi
