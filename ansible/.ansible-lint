@@ -1,0 +1,2 @@
+kinds:
+  - requirements: "**/requirements.yml"

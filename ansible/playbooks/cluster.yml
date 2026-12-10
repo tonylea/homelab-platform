@@ -1,0 +1,171 @@
+- name: Longhorn
+  hosts: longhorn_core
+  become: true
+  roles:
+    - role: longhorn_node
+      vars:
+        longhorn_node_data_disk: "{{ 'longhorn_storage' in group_names }}"
+
+- name: Linux baseline
+  hosts: linux
+  become: true
+  roles:
+    - linux_baseline
+
+- name: Raspberry Pi baseline
+  hosts: raspberry_pi
+  become: true
+  roles:
+    - raspberry_pi_baseline
+
+- name: Firewall and SSH hardening
+  hosts: k3s_cluster
+  become: true
+  roles:
+    - ufw_firewall
+    - ssh_hardening
+
+- name: Reboot new nodes before k3s
+  hosts: k3s_cluster
+  become: true
+  tasks:
+    - name: Check whether k3s is installed
+      ansible.builtin.stat:
+        path: /usr/local/bin/k3s
+      register: cluster_k3s_binary
+
+    - name: Check whether a reboot is needed
+      ansible.builtin.stat:
+        path: /run/reboot-required
+      register: cluster_reboot_required
+
+    - name: Reboot and wait for the node to come back
+      ansible.builtin.reboot:
+      when: not cluster_k3s_binary.stat.exists and cluster_reboot_required.stat.exists
+
+- name: Install k3s
+  hosts: k3s_cluster
+  become: true
+  roles:
+    - k3s
+
+- name: V50 for pods' macvlan, labelled where the switch port carries it
+  hosts: k3s_worker
+  become: true
+  tasks:
+    - name: Remove the NetworkManager V50 connection
+      community.general.nmcli:
+        conn_name: vlan50
+        state: absent
+      when: "'raspberry_pi' in group_names"
+
+    - name: Add the V50 sub-interface service
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/vlan50.service
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [Unit]
+          Description=V50 sub-interface for pods' macvlan
+          BindsTo=sys-subsystem-net-devices-{{ ansible_facts['default_ipv4']['interface'] }}.device
+          After=sys-subsystem-net-devices-{{ ansible_facts['default_ipv4']['interface'] }}.device
+          Before=k3s-agent.service
+
+          [Service]
+          Type=oneshot
+          RemainAfterExit=true
+          ExecStartPre=-ip link delete vlan50
+          ExecStart=ip link add link {{ ansible_facts['default_ipv4']['interface'] }} name vlan50 type vlan id 50
+          ExecStart=ip link set vlan50 up
+          ExecStop=ip link delete vlan50
+
+          [Install]
+          WantedBy=multi-user.target
+
+    - name: Ensure V50 sub-interface is started
+      ansible.builtin.systemd_service:
+        name: vlan50.service
+        enabled: true
+        state: started
+        daemon_reload: true
+
+    - name: Read the node's IoT VLAN label
+      ansible.builtin.command:
+        argv:
+          - k3s
+          - kubectl
+          - get
+          - node
+          - "{{ ansible_facts['nodename'] }}"
+          - -o
+          - jsonpath={.metadata.labels.iot-vlan}
+      delegate_to: "{{ k3s_server }}"
+      register: cluster_iot_vlan_label
+      changed_when: false
+
+    - name: Label the node with the V50 label where its port carries tagged traffic
+      ansible.builtin.command: k3s kubectl label node {{ ansible_facts['nodename'] }} iot-vlan=true --overwrite
+      delegate_to: "{{ k3s_server }}"
+      changed_when: true
+      when: iot_vlan_label and cluster_iot_vlan_label.stdout != 'true'
+
+    - name: Remove the V50 label where the port doesn't carry tagged traffic
+      ansible.builtin.command: k3s kubectl label node {{ ansible_facts['nodename'] }} iot-vlan-
+      delegate_to: "{{ k3s_server }}"
+      changed_when: true
+      when: not iot_vlan_label and cluster_iot_vlan_label.stdout | length > 0
+
+- name: Kernel settings for workloads
+  hosts: k3s_cluster
+  become: true
+  tasks:
+    - name: Raise the memory map limit so Elasticsearch can run on any node
+      ansible.posix.sysctl:
+        name: vm.max_map_count
+        value: "262144"
+        sysctl_file: /etc/sysctl.d/90-workloads.conf
+
+- name: Media shares
+  hosts: media_shares
+  become: true
+  tasks:
+    - name: Mount the media drives shared by Tart
+      ansible.posix.mount:
+        src: com.apple.virtio-fs.automount
+        path: /mnt/shared
+        fstype: virtiofs
+        opts: rw,relatime
+        state: mounted
+
+- name: Drives label on k3s nodes
+  hosts: k3s_cluster
+  become: true
+  vars:
+    cluster_node_has_drives: "{{ 'media_shares' in group_names }}"
+  tasks:
+    - name: Read the node's drives label
+      ansible.builtin.command:
+        argv:
+          - k3s
+          - kubectl
+          - get
+          - node
+          - "{{ ansible_facts['nodename'] }}"
+          - -o
+          - jsonpath={.metadata.labels.drives}
+      delegate_to: "{{ k3s_server }}"
+      register: cluster_drives_label
+      changed_when: false
+
+    - name: Label the node with drives where the media share is mounted
+      ansible.builtin.command: k3s kubectl label node {{ ansible_facts['nodename'] }} drives=true --overwrite
+      delegate_to: "{{ k3s_server }}"
+      changed_when: true
+      when: cluster_node_has_drives and cluster_drives_label.stdout != 'true'
+
+    - name: Remove the drives label where the media share is not mounted
+      ansible.builtin.command: k3s kubectl label node {{ ansible_facts['nodename'] }} drives-
+      delegate_to: "{{ k3s_server }}"
+      changed_when: true
+      when: not cluster_node_has_drives and cluster_drives_label.stdout | length > 0
