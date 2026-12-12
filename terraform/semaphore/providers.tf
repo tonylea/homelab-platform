@@ -26,6 +26,11 @@ ephemeral "onepassword_item" "homelab_ssh_key" {
   title = "homelab-ssh-key"
 }
 
+data "onepassword_item" "homelab_ssh_login" {
+  vault = data.onepassword_vault.homelab.uuid
+  title = "homelab-ssh-login"
+}
+
 provider "github" {
   owner = "tonylea"
   token = ephemeral.onepassword_item.github_pat.credential
