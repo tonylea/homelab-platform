@@ -1,2 +1,13 @@
 kinds:
   - requirements: "**/requirements.yml"
+mock_roles:
+  - linux_baseline
+  - raspberry_pi_baseline
+  - ufw_firewall
+  - ssh_hardening
+  - longhorn_node
+  - k3s
+mock_modules:
+  - community.general.nmcli
+  - ansible.posix.sysctl
+  - ansible.posix.mount
