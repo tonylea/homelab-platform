@@ -1,0 +1,24 @@
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: terrakube-postgres
+  namespace: {{ .Release.Namespace }}
+spec:
+  retentionPolicy: 30d
+  configuration:
+    destinationPath: s3://cnpg-backups-047854777173/terrakube
+    s3Credentials:
+      accessKeyId:
+        name: terrakube-postgres-backup-s3
+        key: AccessKeyId
+      secretAccessKey:
+        name: terrakube-postgres-backup-s3
+        key: SecretAccessKey
+    data:
+      compression: gzip
+    wal:
+      compression: gzip
+  instanceSidecarConfiguration:
+    env:
+      - name: AWS_DEFAULT_REGION
+        value: eu-north-1
