@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.3.1](https://github.com/tonylea/homelab-platform/compare/v1.3.0...v1.3.1) (2026-12-12)
+
+### Bug Fixes
+
+* **secrets-management:** read cluster-values once a day in one request ([9e44276](https://github.com/tonylea/homelab-platform/commit/9e44276576b8c1736cf0b4adceb56d79268e87c4))
+
 ## [1.3.0](https://github.com/tonylea/homelab-platform/compare/v1.2.0...v1.3.0) (2026-12-12)
 
 ### Features
