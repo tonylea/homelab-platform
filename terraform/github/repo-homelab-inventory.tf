@@ -10,3 +10,8 @@ resource "github_repository" "homelab_inventory" {
   allow_rebase_merge     = true
   delete_branch_on_merge = true
 }
+
+resource "github_repository_vulnerability_alerts" "homelab_inventory" {
+  repository = github_repository.homelab_inventory.name
+  enabled    = true
+}
