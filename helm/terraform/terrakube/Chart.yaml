@@ -1,0 +1,9 @@
+apiVersion: v2
+name: terrakube
+description: Terrakube, which runs the Terraform workspaces
+type: application
+version: 1.0.0
+dependencies:
+  - name: terrakube
+    version: 4.7.19
+    repository: https://charts.terrakube.io

@@ -268,6 +268,18 @@ resource "unifi_dns_record" "zigbee2mqtt" {
   value       = unifi_dns_record.traefik.name
 }
 
+resource "unifi_dns_record" "terrakube" {
+  name        = "terrakube.${local.internal_zone}"
+  record_type = "CNAME"
+  value       = unifi_dns_record.traefik.name
+}
+
+resource "unifi_dns_record" "terrakube_api" {
+  name        = "terrakube-api.${local.internal_zone}"
+  record_type = "CNAME"
+  value       = unifi_dns_record.traefik.name
+}
+
 resource "unifi_dns_record" "traefikexternal" {
   name        = "traefikexternal.${local.internal_zone}"
   record_type = "CNAME"
