@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.3.0](https://github.com/tonylea/homelab-platform/compare/v1.2.0...v1.3.0) (2026-12-12)
+
+### Features
+
+* **terraform:** back Terrakube's Postgres up to S3 every day ([25b57b9](https://github.com/tonylea/homelab-platform/commit/25b57b9ba9eac41c19bf6ae82767cd6150a6326b))
+* **terraform:** keep Terrakube's state in the production bucket ([47786d9](https://github.com/tonylea/homelab-platform/commit/47786d969a4f23dc0068f1149d091f8e304c7d5a))
+
 ## [1.2.0](https://github.com/tonylea/homelab-platform/compare/v1.1.3...v1.2.0) (2026-12-12)
 
 ### Features
