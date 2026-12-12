@@ -63,6 +63,9 @@ prometheus-blackbox-exporter:
       - name: semaphore
         url: https://semaphore.internal.{{ .Values.global.baseDomain }}
         module: https_2xx
+      - name: terrakube
+        url: https://terrakube.internal.{{ .Values.global.baseDomain }}
+        module: https_2xx
       - name: grafana
         url: https://grafana.internal.{{ .Values.global.baseDomain }}
         module: https_2xx
