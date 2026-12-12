@@ -56,6 +56,8 @@ terrakube:
         value: none
       - name: OTEL_LOGS_EXPORTER
         value: none
+      - name: OTEL_METRICS_EXEMPLAR_FILTER
+        value: always_off
     otel:
       enabled: true
     nodeSelector:
@@ -72,6 +74,8 @@ terrakube:
         value: none
       - name: OTEL_LOGS_EXPORTER
         value: none
+      - name: OTEL_METRICS_EXEMPLAR_FILTER
+        value: always_off
     otel:
       enabled: true
       traces:
