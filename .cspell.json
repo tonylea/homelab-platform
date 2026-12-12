@@ -55,6 +55,7 @@
     "Labeled",
     "letsencrypt",
     "lidarr",
+    "linters",
     "logfmt",
     "macmini",
     "macvlan",
