@@ -52,7 +52,7 @@ A comment is fine to explain why something is done a particular way, once every 
 Types are commitlint's `config-conventional` set. Exactly one describes a change.
 
 - `feat`: adds, alters or removes behaviour that users of the deployment can see and rely on.
-- `fix`: makes something that was broken work.
+- `fix`: makes something in the deployment that was broken work. Repairing CI, linting, spelling or anything else outside the deployment is not a `fix`: it takes the type of what it changes.
 - `perf`: keeps the behaviour and uses less time, CPU, memory or storage.
 - `revert`: undoes earlier commits.
 - `refactor`: restructures code so it does exactly what it did before.
