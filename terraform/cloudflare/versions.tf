@@ -1,15 +1,6 @@
 terraform {
   required_version = "1.11.3"
 
-  cloud {
-    organization = "deadrobot"
-
-    workspaces {
-      project = "homelab"
-      name    = "cloudflare"
-    }
-  }
-
   required_providers {
     cloudflare = {
       source  = "cloudflare/cloudflare"
