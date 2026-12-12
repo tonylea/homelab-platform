@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.2.0](https://github.com/tonylea/homelab-platform/compare/v1.1.3...v1.2.0) (2026-12-12)
+
+### Features
+
+* **databases:** install the Barman Cloud plugin for CloudNativePG backups ([cda62b2](https://github.com/tonylea/homelab-platform/commit/cda62b2025a9351796ef7702e7cff25e2ddd1996))
+
 ## [1.1.3](https://github.com/tonylea/homelab-platform/compare/v1.1.2...v1.1.3) (2026-12-12)
 
 ### Bug Fixes
