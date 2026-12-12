@@ -62,6 +62,8 @@ terrakube:
         value: -Xmx1g
     otel:
       enabled: true
+    startupProbe:
+      failureThreshold: 90
     nodeSelector:
       kubernetes.io/arch: arm64
     resources:
