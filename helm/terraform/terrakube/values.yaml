@@ -17,16 +17,8 @@ dexConfig:
     responseTypes: ["code", "token", "id_token"]
     skipApprovalScreen: true
   enablePasswordDB: true
-  staticPasswords:
-    - email: admin@terrakube.invalid
-      username: admin
-      userID: 9ace3f3f-61d5-430b-80bb-2f72d8c2ebba
-      groups: [TERRAKUBE_ADMIN]
-      hashFromEnv: ADMIN_PASSWORD_HASH
   staticClients:
-    - id: example-app
-      name: example-app
-      public: true
+    - public: true
       redirectURIs:
         - /device/callback
         - http://localhost:10000/login
@@ -36,6 +28,7 @@ terrakube:
   security:
     useOpenLDAP: false
     adminGroup: TERRAKUBE_ADMIN
+    dexClientId: example-app
 
   api:
     existingSecret: true
@@ -137,15 +130,9 @@ terrakube:
       tag: v2.46.1
     configSecret:
       create: false
-      name: terrakube-dex-config
+      name: terrakube-dex-config-1password
     config:
       issuer: ""
-    envVars:
-      - name: ADMIN_PASSWORD_HASH
-        valueFrom:
-          secretKeyRef:
-            name: terrakube-dex-admin
-            key: bcryptHash
     rbac:
       createClusterScoped: false
     serviceMonitor:
