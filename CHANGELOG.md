@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.1](https://github.com/tonylea/homelab-platform/compare/v0.1.0...v0.1.1) (2026-12-12)
+
+### Bug Fixes
+
+* **argo:** let a settings file leave out valueFiles, so the platform ApplicationSets generate ([f41a32c](https://github.com/tonylea/homelab-platform/commit/f41a32c63c61f06f69e225f8b79a1e1d9f5575a56a17ea55e7cab231d993a1cd))
+
 ## 0.1.0 (2026-12-12)
 
 ### Features
