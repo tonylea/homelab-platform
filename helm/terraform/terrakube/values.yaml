@@ -100,7 +100,7 @@ terrakube:
   storage:
     defaultStorage: false
     aws:
-      bucketName: terrakube-spike-047854777173
+      bucketName: terrakube-state-047854777173
       region: eu-north-1
 
   valkey:
