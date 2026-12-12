@@ -1,3 +1,20 @@
 # Changelog
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
+
+## 0.1.0 (2026-12-12)
+
+### Features
+
+* **ansible:** copy the node playbook with the unprefixed label keys ([451ab54](https://github.com/tonylea/homelab-platform/commit/451ab5482d837a0c312d411ebb084a4d2b68d44fd69a19b04dc5174bad4bdd61))
+* **argo:** generate the platform's apps from the charts' settings files ([cb15055](https://github.com/tonylea/homelab-platform/commit/cb15055e39c3ec97e3ecc1cd998a06dd51665f19f6ee5c1837541e36e8ca855d))
+* **github:** declare vulnerability alerts on homelab-inventory ([e5ad479](https://github.com/tonylea/homelab-platform/commit/e5ad4798a0aacd2622aa250291d960a5a90e3c47e786537d84d883fca3fe97c5))
+* **github:** stop declaring the ansible-mac-mini-m4-16 repository ([eb39d35](https://github.com/tonylea/homelab-platform/commit/eb39d359c15b176dfc7ec853f20cfd23933a928e43c0ff2fc6009c622e071cf8))
+* **github:** stop declaring the helm-chart-tfc-agent repository ([11e87a6](https://github.com/tonylea/homelab-platform/commit/11e87a6fd8c6240344e860b22ca1a80a54e74a8d89bc10fa17b56987def47b68))
+* **helm:** copy the platform charts, with their cluster values from global ([5c4923c](https://github.com/tonylea/homelab-platform/commit/5c4923c1f11556c6650b4ff2015ab2955c25a166fcdc61f8e7381481f8e28412))
+* **terraform:** copy the platform's Terraform, reading domains and addresses from 1Password ([6977d1e](https://github.com/tonylea/homelab-platform/commit/6977d1e826f1c29b9805d9967a8fbb0d9731338a2cdce61f9a047d7ebdbd4b77))
+* **terraform:** drop the HCP Terraform cloud blocks from every root module ([a9f2bea](https://github.com/tonylea/homelab-platform/commit/a9f2bea2c3cd1b6bacd167628989bfc0908ea2386ac27735de4341e6509c50a7))
+
+# Changelog
+
+All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
