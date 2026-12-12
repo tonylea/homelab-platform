@@ -74,6 +74,10 @@ spec:
             "hosts" $hosts
             "unifi" (dict "gateway" (index $annotations "homelab/unifi-gateway")) }}
     {{- end }}
+    {{- $valueFiles := list "values.yaml" }}
+    {{- if hasKey $settings "valueFiles" }}
+    {{-   $valueFiles = concat $valueFiles $settings.valueFiles }}
+    {{- end }}
     spec:
       {{- if hasKey $settings "namespace" }}
       destination:
@@ -82,7 +86,7 @@ spec:
       source:
         helm:
           releaseName: {{ trimSuffix ".yaml" $settings.path.filename | toJson }}
-          valueFiles: {{ concat (list "values.yaml") ($settings.valueFiles | default list) | toJson }}
+          valueFiles: {{ toJson $valueFiles }}
           {{- if hasKey $settings "skipCrds" }}
           skipCrds: {{ toJson $settings.skipCrds }}
           {{- end }}
