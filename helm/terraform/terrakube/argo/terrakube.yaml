@@ -1,0 +1,13 @@
+namespace: terrakube
+clusterValues:
+  - value: terrakube.ingress.ui.domain
+    from: baseDomain
+    format: terrakube.internal.%s
+  - value: terrakube.ingress.api.domain
+    from: baseDomain
+    format: terrakube-api.internal.%s
+  - value: terrakube.dex.config.issuer
+    from: baseDomain
+    format: https://terrakube-api.internal.%s/dex
+syncOptions:
+  - CreateNamespace=true

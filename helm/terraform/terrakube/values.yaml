@@ -1,0 +1,163 @@
+global:
+  baseDomain: ""
+  gateways:
+    internal:
+      name: ""
+      namespace: ""
+  storageClasses:
+    longhorn: ""
+
+dexConfig:
+  storage:
+    type: memory
+  web:
+    http: 0.0.0.0:5556
+    allowedOrigins: ["*"]
+  oauth2:
+    responseTypes: ["code", "token", "id_token"]
+    skipApprovalScreen: true
+  enablePasswordDB: true
+  staticPasswords:
+    - email: admin@terrakube.invalid
+      username: admin
+      userID: 9ace3f3f-61d5-430b-80bb-2f72d8c2ebba
+      groups: [TERRAKUBE_ADMIN]
+      hashFromEnv: ADMIN_PASSWORD_HASH
+  staticClients:
+    - id: example-app
+      name: example-app
+      public: true
+      redirectURIs:
+        - /device/callback
+        - http://localhost:10000/login
+        - http://localhost:10001/login
+
+terrakube:
+  security:
+    useOpenLDAP: false
+    adminGroup: TERRAKUBE_ADMIN
+
+  api:
+    existingSecret: true
+    defaultDatabase: false
+    defaultRedis: true
+    loadSampleData: false
+    properties:
+      databaseHostname: terrakube-postgres-rw
+      databaseName: terrakube
+      databaseUser: terrakube
+    env:
+      - name: DatasourcePassword
+        valueFrom:
+          secretKeyRef:
+            name: terrakube-postgres-app
+            key: password
+      - name: OTEL_TRACES_EXPORTER
+        value: none
+      - name: OTEL_LOGS_EXPORTER
+        value: none
+    otel:
+      enabled: true
+    nodeSelector:
+      kubernetes.io/arch: arm64
+    resources:
+      requests:
+        cpu: 50m
+        memory: 640Mi
+
+  executor:
+    existingSecret: true
+    env:
+      - name: OTEL_TRACES_EXPORTER
+        value: none
+      - name: OTEL_LOGS_EXPORTER
+        value: none
+    otel:
+      enabled: true
+      traces:
+        type: ""
+    nodeSelector:
+      kubernetes.io/arch: arm64
+    resources:
+      requests:
+        cpu: 25m
+        memory: 384Mi
+
+  registry:
+    enabled: false
+
+  ui:
+    nodeSelector:
+      kubernetes.io/arch: arm64
+    resources:
+      requests:
+        cpu: 5m
+        memory: 32Mi
+
+  storage:
+    defaultStorage: false
+    aws:
+      bucketName: terrakube-spike-047854777173
+      region: eu-north-1
+
+  valkey:
+    auth:
+      usersExistingSecret: terrakube-valkey-users
+      aclUsers:
+        default:
+          password: ""
+    metrics:
+      enabled: true
+      exporter:
+        resources:
+          requests:
+            cpu: 5m
+            memory: 16Mi
+      podMonitor:
+        enabled: true
+    nodeSelector:
+      kubernetes.io/arch: arm64
+    resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
+
+  dex:
+    image:
+      tag: v2.46.1
+    configSecret:
+      create: false
+      name: terrakube-dex-config
+    config:
+      issuer: ""
+    envVars:
+      - name: ADMIN_PASSWORD_HASH
+        valueFrom:
+          secretKeyRef:
+            name: terrakube-dex-admin
+            key: bcryptHash
+    rbac:
+      createClusterScoped: false
+    serviceMonitor:
+      enabled: true
+    nodeSelector:
+      kubernetes.io/arch: arm64
+    resources:
+      requests:
+        cpu: 5m
+        memory: 32Mi
+
+  ingress:
+    useTls: true
+    controller: gatewayapi
+    ui:
+      enabled: false
+      domain: ""
+    api:
+      enabled: false
+      domain: ""
+      ingressClassName: ""
+    registry:
+      enabled: false
+    executor:
+      enabled: false

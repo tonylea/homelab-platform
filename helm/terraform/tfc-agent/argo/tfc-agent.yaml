@@ -1,3 +1,0 @@
-namespace: hcp-terraform
-syncOptions:
-  - CreateNamespace=true

@@ -1,8 +1,0 @@
-tfc-agent:
-  existingSecret: tfc-agent
-  otlpAddress: alloy-receiver.observability.svc:4317
-
-  resources:
-    requests:
-      cpu: 2m
-      memory: 29Mi

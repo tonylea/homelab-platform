@@ -1,0 +1,17 @@
+global:
+  baseDomain: example.invalid
+  gateways:
+    internal:
+      name: gateway-internal
+      namespace: gateway-system
+  storageClasses:
+    longhorn: storage-fast
+terrakube:
+  ingress:
+    ui:
+      domain: terrakube.internal.example.invalid
+    api:
+      domain: terrakube-api.internal.example.invalid
+  dex:
+    config:
+      issuer: https://terrakube-api.internal.example.invalid/dex
