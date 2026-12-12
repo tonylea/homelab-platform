@@ -7,7 +7,7 @@ resource "semaphoreui_project_key" "ansible" {
   name       = "ansible"
 
   ssh = {
-    login                  = "tonylea"
+    login                  = data.onepassword_item.homelab_ssh_key_login.section_map["ssh"].field_map["username"].value
     private_key_wo         = ephemeral.onepassword_item.homelab_ssh_key.private_key_openssh
     private_key_wo_version = 1
   }
