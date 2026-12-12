@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.3](https://github.com/tonylea/homelab-platform/compare/v1.1.2...v1.1.3) (2026-12-12)
+
+### Bug Fixes
+
+* **databases:** read TubeArchivist's Elasticsearch username from 1Password ([6f76367](https://github.com/tonylea/homelab-platform/commit/6f7636781e2d33c9455ad30d21bf1c8534ac7f00))
+* **terraform:** read Semaphore's SSH login from 1Password ([ce3adc2](https://github.com/tonylea/homelab-platform/commit/ce3adc2e29a6aac09c0f790b90fe3dfde590047d))
+* **terraform:** read Semaphore's SSH login from its own 1Password item ([1641551](https://github.com/tonylea/homelab-platform/commit/1641551c4597c2516c4357dd5b86c6a7907e7a5a))
+* **terraform:** read Terrakube's admin login from 1Password ([229dd48](https://github.com/tonylea/homelab-platform/commit/229dd48b69a29e0efc4a87bc0df104307ae9d09b))
+
 ## [1.1.2](https://github.com/tonylea/homelab-platform/compare/v1.1.1...v1.1.2) (2026-12-12)
 
 ### Bug Fixes
