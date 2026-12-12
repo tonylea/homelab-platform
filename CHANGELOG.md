@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.1](https://github.com/tonylea/homelab-platform/compare/v1.1.0...v1.1.1) (2026-12-12)
+
+### Bug Fixes
+
+* **terraform:** stop Terrakube's JVMs logging an exemplar warning per scrape ([d12cfc6](https://github.com/tonylea/homelab-platform/commit/d12cfc65a7363dfde262349fab00b3db7f15622c))
+
+### Performance
+
+* **terraform:** cap the Terrakube API and executor heaps ([91cefcd](https://github.com/tonylea/homelab-platform/commit/91cefcd7382ea7fc10221adfef1d9cd6268531a7))
+* **terraform:** give the Terrakube API a 1g provisional heap ceiling ([a71f3eb](https://github.com/tonylea/homelab-platform/commit/a71f3ebc01f8392f2776cebbdc52e74b431915c3))
+
 ## [1.1.0](https://github.com/tonylea/homelab-platform/compare/v1.0.0...v1.1.0) (2026-12-12)
 
 ### Features
