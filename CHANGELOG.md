@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.1.0](https://github.com/tonylea/homelab-platform/compare/v1.0.0...v1.1.0) (2026-12-12)
+
+### Features
+
+* **observability:** probe the Terrakube UI with blackbox-exporter ([7306486](https://github.com/tonylea/homelab-platform/commit/7306486bc2db87ddad8f05e989ddb7afed7780b0))
+* **terraform:** run Terraform on Terrakube in place of the HCP agent ([6637cfc](https://github.com/tonylea/homelab-platform/commit/6637cfcf74406811e0fd03e93f6c2132f7af4ef9))
+* **unifi:** declare the DNS records for Terrakube's UI and API ([03a9d6f](https://github.com/tonylea/homelab-platform/commit/03a9d6f47f4cbd7801ba1a4cf000529cdad5a309))
+
+### Reverts
+
+* **terraform:** keep the tfc-agent chart ([5a6e90b](https://github.com/tonylea/homelab-platform/commit/5a6e90b6c738d14e9a307f874aa0c0626c3bb726))
+
 ## [1.0.0](https://github.com/tonylea/homelab-platform/compare/v0.1.1...v1.0.0) (2026-12-12)
 
 ## [0.1.1](https://github.com/tonylea/homelab-platform/compare/v0.1.0...v0.1.1) (2026-12-12)
