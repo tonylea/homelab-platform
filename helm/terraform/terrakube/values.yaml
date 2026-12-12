@@ -56,6 +56,10 @@ terrakube:
         value: none
       - name: OTEL_LOGS_EXPORTER
         value: none
+      - name: OTEL_METRICS_EXEMPLAR_FILTER
+        value: always_off
+      - name: JAVA_TOOL_OPTIONS
+        value: -Xmx1g
     otel:
       enabled: true
     nodeSelector:
@@ -72,6 +76,10 @@ terrakube:
         value: none
       - name: OTEL_LOGS_EXPORTER
         value: none
+      - name: OTEL_METRICS_EXEMPLAR_FILTER
+        value: always_off
+      - name: JAVA_TOOL_OPTIONS
+        value: -Xmx512m
     otel:
       enabled: true
       traces:
