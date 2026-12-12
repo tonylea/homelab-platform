@@ -1,0 +1,9 @@
+apiVersion: v2
+name: plugin-barman-cloud
+description: The Barman Cloud plugin for CloudNativePG, which backs Postgres clusters up to object storage
+type: application
+version: 1.0.0
+dependencies:
+  - name: plugin-barman-cloud
+    version: 0.9.0
+    repository: https://cloudnative-pg.github.io/charts
