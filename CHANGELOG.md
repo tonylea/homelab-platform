@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.6.0](https://github.com/tonylea/homelab-platform/compare/v1.5.0...v1.6.0) (2026-12-13)
+
+### Features
+
+* **gitops:** run repo-poller every minute to start Terrakube plans ([dbce377](https://github.com/tonylea/homelab-platform/commit/dbce3770c60ff066269378f49cad758eee43070c))
+
 ## [1.5.0](https://github.com/tonylea/homelab-platform/compare/v1.4.0...v1.5.0) (2026-12-13)
 
 ### Features
