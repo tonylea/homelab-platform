@@ -1,0 +1,21 @@
+{{- define "repo-poller.semaphoreEnv" -}}
+- name: SEMAPHORE_API_URL
+  value: {{ .Values.semaphore.apiUrl | quote }}
+- name: AUTO_APPLY_TEMPLATES
+  value: {{ join "," .Values.semaphore.autoApplyTemplates | quote }}
+- name: DRY_RUN
+  value: {{ .Values.semaphore.dryRun | quote }}
+- name: PUSHGATEWAY_URL
+  value: {{ .Values.pushgatewayUrl | quote }}
+- name: SEMAPHORE_TOKEN
+  valueFrom:
+    secretKeyRef:
+      name: repo-poller
+      key: semaphore-token
+- name: GITHUB_TOKEN
+  valueFrom:
+    secretKeyRef:
+      name: repo-poller
+      key: github-token
+{{- end }}
+{{ include "repo-poller.cronjob" (dict "root" . "mode" "semaphore" "env" (include "repo-poller.semaphoreEnv" .)) }}

@@ -1,0 +1,23 @@
+{{- define "repo-poller.terrakubeEnv" -}}
+- name: TERRAKUBE_API_URL
+  value: {{ .Values.terrakube.apiUrl | quote }}
+- name: TERRAKUBE_ORG_IDS
+  value: {{ join "," .Values.terrakube.organizationIds | quote }}
+- name: AUTO_APPLY_WORKSPACES
+  value: {{ join "," .Values.terrakube.autoApplyWorkspaces | quote }}
+- name: DRY_RUN
+  value: {{ .Values.terrakube.dryRun | quote }}
+- name: PUSHGATEWAY_URL
+  value: {{ .Values.pushgatewayUrl | quote }}
+- name: TERRAKUBE_TOKEN
+  valueFrom:
+    secretKeyRef:
+      name: repo-poller
+      key: terrakube-token
+- name: GITHUB_TOKEN
+  valueFrom:
+    secretKeyRef:
+      name: repo-poller
+      key: github-token
+{{- end }}
+{{ include "repo-poller.cronjob" (dict "root" . "mode" "terrakube" "env" (include "repo-poller.terrakubeEnv" .)) }}
