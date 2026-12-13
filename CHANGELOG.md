@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.14.0](https://github.com/tonylea/homelab-platform/compare/v1.13.0...v1.14.0) (2026-12-13)
+
+### Features
+
+* **gitops:** run repo-poller's Semaphore mode as a dry run ([37104bf](https://github.com/tonylea/homelab-platform/commit/37104bf20904ee7eec46579e716b6b1a607f0a33))
+* **unifi:** hand the platform apps' DNS records to external-dns ([46b76ac](https://github.com/tonylea/homelab-platform/commit/46b76acbca2b30aba87ea7e54ab9d34ce6533ff9))
+
 ## [1.13.0](https://github.com/tonylea/homelab-platform/compare/v1.12.1...v1.13.0) (2026-12-13)
 
 ### Features
