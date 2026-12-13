@@ -9,7 +9,7 @@ terrakube:
   autoApplyWorkspaces: []
 semaphore:
   apiUrl: http://semaphore.semaphore:3000
-  dryRun: true
+  dryRun: false
   autoApplyTemplates: []
 pushgatewayUrl: http://pushgateway.observability:9091
 resources:
