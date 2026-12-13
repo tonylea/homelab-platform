@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.0](https://github.com/tonylea/homelab-platform/compare/v1.9.0...v1.10.0) (2026-12-13)
+
+### Features
+
+* **terraform:** add the unifi, cloudflare and grafana Terrakube workspaces ([bdbbcb1](https://github.com/tonylea/homelab-platform/commit/bdbbcb15760586f26352041788181e6ded3f7989))
+* **terraform:** import the existing unifi, cloudflare and grafana resources ([c4d0103](https://github.com/tonylea/homelab-platform/commit/c4d0103efe1bd19da63a59ee5e54a71097471558))
+* **terraform:** leave Plex's port forwards and firewall policy to the media category ([643a208](https://github.com/tonylea/homelab-platform/commit/643a208b8055e574152838a4b0a64405ae3bcb04))
+* **terraform:** recreate the UniFi port forwards and firewall policies, not import them ([b8687a9](https://github.com/tonylea/homelab-platform/commit/b8687a92f8784f7f0e444b1260a723ec6a0a4f77))
+
 ## [1.9.0](https://github.com/tonylea/homelab-platform/compare/v1.8.1...v1.9.0) (2026-12-13)
 
 ### Features
