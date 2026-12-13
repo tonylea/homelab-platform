@@ -8,9 +8,9 @@ locals {
     homelab_inventory = "homelab-inventory-deploy-key"
   }
 
-  existing_inventory_names = {
-    nodes             = "nodes"
-    terraform_default = "terraform-default"
+  existing_inventories = {
+    nodes             = { name = "nodes", template = "cluster" }
+    terraform_default = { name = "terraform-default", template = "pagerduty" }
   }
 
   existing_repository_names = {
@@ -50,10 +50,17 @@ data "semaphoreui_project_key" "existing" {
 }
 
 data "semaphoreui_project_inventory" "existing" {
-  for_each = local.existing_inventory_names
+  for_each = local.existing_inventories
 
   project_id = data.semaphoreui_project.existing.id
-  name       = each.value
+  id         = data.semaphoreui_project_template.existing[each.value.template].inventory_id
+
+  lifecycle {
+    postcondition {
+      condition     = self.name == each.value.name
+      error_message = "The inventory used by the ${each.value.template} template is named ${self.name}, not ${each.value.name}."
+    }
+  }
 }
 
 data "semaphoreui_project_repository" "existing" {
