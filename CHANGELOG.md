@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.16.0](https://github.com/tonylea/homelab-platform/compare/v1.15.0...v1.16.0) (2026-12-13)
+
+### Features
+
+* **semaphore:** remove the pagerduty template until terraform/pagerduty exists ([11d4d44](https://github.com/tonylea/homelab-platform/commit/11d4d44fb61cc2cb762c9cd9a72b121fd85d1f90))
+
 ## [1.15.0](https://github.com/tonylea/homelab-platform/compare/v1.14.1...v1.15.0) (2026-12-13)
 
 ### Features
