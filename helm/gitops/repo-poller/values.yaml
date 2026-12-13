@@ -1,0 +1,17 @@
+image:
+  repository: ghcr.io/tonylea/repo-poller
+  tag: sha-f67ef50
+schedule: "* * * * *"
+dryRun: false
+terrakube:
+  apiUrl: http://terrakube-api-service.terrakube:8080
+  organizationIds:
+    - 922c2ee4-3ab6-4bed-bcc4-31cfcb944b17
+autoApplyWorkspaces: []
+pushgatewayUrl: http://pushgateway.observability:9091
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+nodeSelector:
+  kubernetes.io/arch: arm64
