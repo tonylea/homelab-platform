@@ -1,0 +1,67 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "image",
+    "schedule",
+    "dryRun",
+    "terrakube",
+    "autoApplyWorkspaces",
+    "pushgatewayUrl",
+    "resources",
+    "nodeSelector"
+  ],
+  "properties": {
+    "global": { "type": "object" },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "tag"],
+      "properties": {
+        "repository": { "type": "string", "minLength": 1 },
+        "tag": { "type": "string", "minLength": 1 }
+      }
+    },
+    "schedule": { "type": "string", "minLength": 1 },
+    "dryRun": { "type": "boolean" },
+    "terrakube": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["apiUrl", "organizationIds"],
+      "properties": {
+        "apiUrl": { "type": "string", "minLength": 1 },
+        "organizationIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "autoApplyWorkspaces": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "pushgatewayUrl": { "type": "string", "minLength": 1 },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requests"],
+      "properties": {
+        "requests": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cpu", "memory"],
+          "properties": {
+            "cpu": { "type": "string" },
+            "memory": { "type": "string" }
+          }
+        }
+      }
+    },
+    "nodeSelector": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  }
+}
