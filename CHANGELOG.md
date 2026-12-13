@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.13.0](https://github.com/tonylea/homelab-platform/compare/v1.12.1...v1.13.0) (2026-12-13)
+
+### Features
+
+* **networking:** add external-dns for the UniFi local DNS ([50418f0](https://github.com/tonylea/homelab-platform/commit/50418f0397e75daf70cd575c3dd5ca9e10e3d99d))
+* **poller:** add a Semaphore mode that starts tasks when a watched folder changes ([26dde9f](https://github.com/tonylea/homelab-platform/commit/26dde9f01d7e3a7e4dc1a027db04c69fe29997a4))
+* **semaphore:** give repo-poller its own task-runner login ([39ef346](https://github.com/tonylea/homelab-platform/commit/39ef346aafcaca1eb75e079aad62f55ab530f6de))
+
 ## [1.12.1](https://github.com/tonylea/homelab-platform/compare/v1.12.0...v1.12.1) (2026-12-13)
 
 ### Bug Fixes
