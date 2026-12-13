@@ -297,23 +297,3 @@ import {
   to = unifi_setting.site
   id = local.unifi_site_name
 }
-
-import {
-  to = unifi_port_forward.plex-k3s
-  id = local.cluster_values["unifi-port-forward-plex-k3s-id"]
-}
-
-import {
-  to = unifi_port_forward.plex-macmini
-  id = local.cluster_values["unifi-port-forward-plex-macmini-id"]
-}
-
-import {
-  to = unifi_firewall_policy.k3s_to_nfs
-  id = local.cluster_values["unifi-firewall-policy-k3s-to-nfs-id"]
-}
-
-import {
-  to = unifi_firewall_policy.v30_compute_services_to_mac_mini_m4_16_plex
-  id = local.cluster_values["unifi-firewall-policy-v30-compute-services-to-mac-mini-m4-16-plex-id"]
-}
