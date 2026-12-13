@@ -1,6 +1,15 @@
 terraform {
   required_version = "1.11.3"
 
+  cloud {
+    organization = "deadrobot"
+
+    workspaces {
+      project = "homelab"
+      name    = "hcp"
+    }
+  }
+
   required_providers {
     onepassword = {
       source  = "1Password/onepassword"
