@@ -18,11 +18,11 @@ roles:
   - name: longhorn_node
     src: https://github.com/tonylea/ansible-role-longhorn-node.git
     scm: git
-    version: v1.2.1
+    version: v1.2.2
   - name: k3s
     src: https://github.com/tonylea/ansible-role-k3s.git
     scm: git
-    version: v1.4.0
+    version: v1.4.1
 
 collections:
   - name: ansible.posix
