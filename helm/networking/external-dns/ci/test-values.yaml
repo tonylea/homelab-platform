@@ -1,0 +1,7 @@
+global:
+  baseDomain: example.invalid
+  unifi:
+    gateway: 192.0.2.1
+external-dns:
+  domainFilters:
+    - internal.example.invalid

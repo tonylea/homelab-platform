@@ -1,0 +1,9 @@
+apiVersion: v2
+name: external-dns
+description: external-dns, which writes the HTTPRoute hostnames into the UniFi gateway's local DNS
+type: application
+version: 1.0.0
+dependencies:
+  - name: external-dns
+    version: 1.24.0
+    repository: https://kubernetes-sigs.github.io/external-dns/
