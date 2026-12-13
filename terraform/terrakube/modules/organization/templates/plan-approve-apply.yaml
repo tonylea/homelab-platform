@@ -1,0 +1,11 @@
+flow:
+  - type: "terraformPlan"
+    name: "Plan"
+    step: 100
+  - type: "approval"
+    name: "Approve Apply"
+    step: 150
+    team: "TERRAKUBE_ADMIN"
+  - type: "terraformApply"
+    name: "Apply"
+    step: 200
