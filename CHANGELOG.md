@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.11.1](https://github.com/tonylea/homelab-platform/compare/v1.11.0...v1.11.1) (2026-12-13)
+
+### Bug Fixes
+
+* **semaphore:** find each inventory through the template that uses it ([a7f6b24](https://github.com/tonylea/homelab-platform/commit/a7f6b2479e174e262924b84164ec44629cd0fdfb))
+
 ## [1.11.0](https://github.com/tonylea/homelab-platform/compare/v1.10.1...v1.11.0) (2026-12-13)
 
 ### Features
