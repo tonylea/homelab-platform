@@ -262,6 +262,7 @@ func TestTwoOrganisations(t *testing.T) {
 	e.setHead(repoMain, newCommit)
 	e.addWorkspaces("org-1", workspace("ws-1"))
 	e.addWorkspaces("org-2", workspace("ws-2"))
+	e.templates["org-2/template-1"] = e.templates["org-1/template-1"]
 	got := e.run(map[string]string{"TERRAKUBE_ORG_IDS": "org-1, org-2"})
 	if len(got.decisions()) != 2 || len(e.created) != 2 {
 		t.Fatalf("decisions=%d created=%d", len(got.decisions()), len(e.created))
@@ -360,6 +361,7 @@ func TestRefusedTokenFailsRunButOtherOrganisationsAreProcessed(t *testing.T) {
 			e.setHead(repoMain, newCommit)
 			e.listStatus["org-1"] = status
 			e.addWorkspaces("org-2", workspace("ws-2"))
+			e.templates["org-2/template-1"] = e.templates["org-1/template-1"]
 			got := e.run(map[string]string{"TERRAKUBE_ORG_IDS": "org-1,org-2"})
 			if got.code != 1 || len(got.decisions()) != 1 || len(e.created) != 1 {
 				t.Fatalf("code=%d decisions=%d created=%d", got.code, len(got.decisions()), len(e.created))
