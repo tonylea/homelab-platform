@@ -1,0 +1,8 @@
+{{- $unifi := default dict .Values.global.unifi }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: external-dns-unifi
+  namespace: {{ .Release.Namespace }}
+data:
+  UNIFI_HOST: {{ printf "https://%s" (required "global.unifi.gateway is required" $unifi.gateway) | quote }}

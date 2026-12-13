@@ -3,7 +3,6 @@ package terrakube
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/http"
 	"net/url"
@@ -41,11 +40,7 @@ func New(baseURL, token string, httpClient *http.Client) *Client {
 }
 
 func RefusesAccess(err error) bool {
-	var statusErr *apiclient.StatusError
-	if !errors.As(err, &statusErr) {
-		return false
-	}
-	return statusErr.Code == http.StatusUnauthorized || statusErr.Code == http.StatusForbidden
+	return apiclient.RefusesAccess(err)
 }
 
 func (c *Client) Workspaces(ctx context.Context, org string) ([]Workspace, error) {

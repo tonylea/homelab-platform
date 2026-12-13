@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -35,6 +36,14 @@ type StatusError struct {
 
 func (e *StatusError) Error() string {
 	return fmt.Sprintf("%s %s: status %d", e.Method, e.Path, e.Code)
+}
+
+func RefusesAccess(err error) bool {
+	var statusErr *StatusError
+	if !errors.As(err, &statusErr) {
+		return false
+	}
+	return statusErr.Code == http.StatusUnauthorized || statusErr.Code == http.StatusForbidden
 }
 
 func (c *Client) Do(ctx context.Context, request Request, out any) error {

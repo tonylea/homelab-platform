@@ -5,13 +5,17 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
 	"sort"
 	"strings"
 	"time"
 )
 
-const textFormat = "text/plain; version=0.0.4"
+const (
+	textFormat   = "text/plain; version=0.0.4"
+	pushDeadline = 3 * time.Second
+)
 
 type RunMetrics struct {
 	Success         bool
@@ -24,23 +28,52 @@ type RunMetrics struct {
 
 func (m RunMetrics) Render() string {
 	var out strings.Builder
-	writeGauge(&out, "repo_poller_run_success", "Whether the run finished without a Terrakube failure.", boolValue(m.Success))
-	writeGauge(&out, "repo_poller_run_duration_seconds", "Duration of the run.", fmt.Sprintf("%g", m.Duration.Seconds()))
+	writeRunOutcome(&out, m.Success, m.Duration)
 	writeGauge(&out, "repo_poller_plans_started", "Plans started by the run.", fmt.Sprint(m.PlansStarted))
 	writeGauge(&out, "repo_poller_workspace_errors", "Workspaces that failed during the run.", fmt.Sprint(m.WorkspaceErrors))
-	writeGauge(&out, "repo_poller_last_run_timestamp_seconds", "Unix time the run finished.", fmt.Sprint(m.FinishedAt.Unix()))
+	writeFinishedAt(&out, m.FinishedAt)
+	writeDecisions(&out, "repo_poller_workspaces", "Workspaces by decision in the run.", m.Decisions)
+	return out.String()
+}
 
-	out.WriteString("# HELP repo_poller_workspaces Workspaces by decision in the run.\n")
-	out.WriteString("# TYPE repo_poller_workspaces gauge\n")
-	decisions := make([]string, 0, len(m.Decisions))
-	for decision := range m.Decisions {
+type TemplateRunMetrics struct {
+	Success        bool
+	Duration       time.Duration
+	Decisions      map[string]int
+	TasksStarted   int
+	TemplateErrors int
+	FinishedAt     time.Time
+}
+
+func (m TemplateRunMetrics) Render() string {
+	var out strings.Builder
+	writeRunOutcome(&out, m.Success, m.Duration)
+	writeGauge(&out, "repo_poller_tasks_started", "Tasks started by the run.", fmt.Sprint(m.TasksStarted))
+	writeGauge(&out, "repo_poller_template_errors", "Templates that failed during the run.", fmt.Sprint(m.TemplateErrors))
+	writeFinishedAt(&out, m.FinishedAt)
+	writeDecisions(&out, "repo_poller_templates", "Templates by decision in the run.", m.Decisions)
+	return out.String()
+}
+
+func writeRunOutcome(out *strings.Builder, success bool, duration time.Duration) {
+	writeGauge(out, "repo_poller_run_success", "Whether the run finished without a failure of the API it polls.", boolValue(success))
+	writeGauge(out, "repo_poller_run_duration_seconds", "Duration of the run.", fmt.Sprintf("%g", duration.Seconds()))
+}
+
+func writeFinishedAt(out *strings.Builder, finishedAt time.Time) {
+	writeGauge(out, "repo_poller_last_run_timestamp_seconds", "Unix time the run finished.", fmt.Sprint(finishedAt.Unix()))
+}
+
+func writeDecisions(out *strings.Builder, name, help string, counts map[string]int) {
+	fmt.Fprintf(out, "# HELP %s %s\n# TYPE %s gauge\n", name, help, name)
+	decisions := make([]string, 0, len(counts))
+	for decision := range counts {
 		decisions = append(decisions, decision)
 	}
 	sort.Strings(decisions)
 	for _, decision := range decisions {
-		fmt.Fprintf(&out, "repo_poller_workspaces{decision=%q} %d\n", decision, m.Decisions[decision])
+		fmt.Fprintf(out, "%s{decision=%q} %d\n", name, decision, counts[decision])
 	}
-	return out.String()
 }
 
 func Push(ctx context.Context, httpClient *http.Client, baseURL, mode, body string) error {
@@ -59,6 +92,18 @@ func Push(ctx context.Context, httpClient *http.Client, baseURL, mode, body stri
 		return fmt.Errorf("push metrics: status %d", response.StatusCode)
 	}
 	return nil
+}
+
+func PushWithin(logger *slog.Logger, baseURL, mode, body string) {
+	if baseURL == "" {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), pushDeadline)
+	defer cancel()
+	err := Push(ctx, &http.Client{Timeout: pushDeadline}, baseURL, mode, body)
+	if err != nil {
+		logger.ErrorContext(ctx, "push metrics failed", slog.String("error", err.Error()))
+	}
 }
 
 func writeGauge(out *strings.Builder, name, help, value string) {

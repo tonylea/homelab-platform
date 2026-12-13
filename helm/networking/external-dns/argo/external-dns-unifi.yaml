@@ -1,0 +1,7 @@
+namespace: external-dns
+syncOptions:
+  - CreateNamespace=true
+clusterValues:
+  - value: external-dns.domainFilters[0]
+    from: baseDomain
+    format: internal.%s

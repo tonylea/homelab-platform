@@ -5,16 +5,14 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
-	"net/http"
 	"time"
 
 	"github.com/tonylea/homelab-platform/poller/internal/pushgateway"
 )
 
 const (
-	ModeName     = "terrakube"
-	runDeadline  = 45 * time.Second
-	pushDeadline = 3 * time.Second
+	ModeName    = "terrakube"
+	runDeadline = 45 * time.Second
 )
 
 func Run(getenv func(string) string, stdout, stderr io.Writer) int {
@@ -38,7 +36,7 @@ func Run(getenv func(string) string, stdout, stderr io.Writer) int {
 		WorkspaceErrors: report.Decisions[outcomeError],
 		FinishedAt:      time.Now(),
 	}
-	pushMetrics(config, logger, runMetrics)
+	pushgateway.PushWithin(logger, config.PushgatewayURL, ModeName, runMetrics.Render())
 
 	if report.TerrakubeFailed {
 		return 1
@@ -52,17 +50,4 @@ func decisionCounts(report Report) map[string]int {
 		counts[outcome] = report.Decisions[outcome]
 	}
 	return counts
-}
-
-func pushMetrics(config Config, logger *slog.Logger, runMetrics pushgateway.RunMetrics) {
-	if config.PushgatewayURL == "" {
-		return
-	}
-	ctx, cancel := context.WithTimeout(context.Background(), pushDeadline)
-	defer cancel()
-	httpClient := &http.Client{Timeout: pushDeadline}
-	err := pushgateway.Push(ctx, httpClient, config.PushgatewayURL, ModeName, runMetrics.Render())
-	if err != nil {
-		logger.ErrorContext(ctx, "push metrics failed", slog.String("error", err.Error()))
-	}
 }
