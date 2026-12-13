@@ -33,7 +33,7 @@ resource "semaphoreui_project_template" "cluster" {
   project_id     = semaphoreui_project.homelab.id
   name           = "cluster"
   playbook       = "ansible/playbooks/cluster.yml"
-  repository_id  = semaphoreui_project_repository.homelab.id
+  repository_id  = semaphoreui_project_repository.homelab_platform.id
   inventory_id   = semaphoreui_project_inventory.nodes.id
   environment_id = semaphoreui_project_environment.empty.id
 }
@@ -73,7 +73,7 @@ resource "semaphoreui_project_template" "pagerduty" {
   name           = "pagerduty"
   app            = "terraform"
   playbook       = "terraform/pagerduty"
-  repository_id  = semaphoreui_project_repository.homelab.id
+  repository_id  = semaphoreui_project_repository.homelab_platform.id
   inventory_id   = semaphoreui_project_inventory.terraform_default.id
   environment_id = semaphoreui_project_environment.pagerduty.id
 }
