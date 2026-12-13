@@ -7,15 +7,9 @@ resource "semaphoreui_project_key" "ansible" {
   name       = "ansible"
 
   ssh = {
-    login                  = data.onepassword_item.homelab_ssh_login.username
-    private_key_wo         = ephemeral.onepassword_item.homelab_ssh_key.private_key_openssh
-    private_key_wo_version = 1
+    private_key_wo         = ephemeral.onepassword_item.ansible_ssh_key.private_key_openssh
+    private_key_wo_version = 2
   }
-}
-
-resource "semaphoreui_project_environment" "empty" {
-  project_id = semaphoreui_project.homelab.id
-  name       = "empty"
 }
 
 resource "semaphoreui_project_inventory" "nodes" {
@@ -35,5 +29,5 @@ resource "semaphoreui_project_template" "cluster" {
   playbook       = "ansible/playbooks/cluster.yml"
   repository_id  = semaphoreui_project_repository.homelab_platform.id
   inventory_id   = semaphoreui_project_inventory.nodes.id
-  environment_id = semaphoreui_project_environment.empty.id
+  environment_id = module.cluster_environment.id
 }
