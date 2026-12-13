@@ -16,11 +16,6 @@ ephemeral "onepassword_item" "semaphore_api_token" {
   title = "semaphore-api-token"
 }
 
-ephemeral "onepassword_item" "pagerduty_terraform_token" {
-  vault = data.onepassword_vault.homelab.uuid
-  title = "pagerduty-terraform-token"
-}
-
 ephemeral "onepassword_item" "homelab_ssh_key" {
   vault = data.onepassword_vault.homelab.uuid
   title = "homelab-ssh-key"
