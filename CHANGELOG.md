@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.8.0](https://github.com/tonylea/homelab-platform/compare/v1.7.0...v1.8.0) (2026-12-13)
+
+### Features
+
+* **gitops:** point repo-poller at the seeded Terrakube organisation ([204ccb6](https://github.com/tonylea/homelab-platform/commit/204ccb6dc46bb603affa463cac7565669388c2cd))
+* **gitops:** read the poller's Terrakube organisation from the cluster values ([ba928a0](https://github.com/tonylea/homelab-platform/commit/ba928a09718047f6e3662932dd1bf53e441c47b7))
+* **terraform:** import the Terrakube seed into terraform/terrakube ([2fec040](https://github.com/tonylea/homelab-platform/commit/2fec040a6544ca94a0fba5cb85deb29d813d205e))
+
 ## [1.7.0](https://github.com/tonylea/homelab-platform/compare/v1.6.0...v1.7.0) (2026-12-13)
 
 ### Features
