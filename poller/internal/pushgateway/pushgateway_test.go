@@ -65,3 +65,41 @@ func TestPushReportsStatusFailure(t *testing.T) {
 		t.Fatal("want an error")
 	}
 }
+
+func TestRenderTemplateRunMetrics(t *testing.T) {
+	text := TemplateRunMetrics{
+		Success:        true,
+		Duration:       1500 * time.Millisecond,
+		Decisions:      map[string]int{"start": 2, "skip": 3},
+		TasksStarted:   2,
+		TemplateErrors: 1,
+		FinishedAt:     time.Unix(1700000000, 0),
+	}.Render()
+	for _, line := range []string{
+		"# TYPE repo_poller_run_success gauge\nrepo_poller_run_success 1\n",
+		"repo_poller_run_duration_seconds 1.5\n",
+		"repo_poller_tasks_started 2\n",
+		"repo_poller_template_errors 1\n",
+		"repo_poller_last_run_timestamp_seconds 1700000000\n",
+		"repo_poller_templates{decision=\"skip\"} 3\nrepo_poller_templates{decision=\"start\"} 2\n",
+	} {
+		if !strings.Contains(text, line) {
+			t.Errorf("missing %q in:\n%s", line, text)
+		}
+	}
+}
+
+func TestSharedMetricsHaveTheSameHelpInBothModes(t *testing.T) {
+	terrakube := RunMetrics{}.Render()
+	semaphore := TemplateRunMetrics{}.Render()
+	for _, name := range []string{"repo_poller_run_success", "repo_poller_run_duration_seconds", "repo_poller_last_run_timestamp_seconds"} {
+		help := func(text string) string {
+			start := strings.Index(text, "# HELP "+name+" ")
+			end := start + strings.Index(text[start:], "\n")
+			return text[start:end]
+		}
+		if help(terrakube) != help(semaphore) {
+			t.Errorf("%s help differs: %q vs %q", name, help(terrakube), help(semaphore))
+		}
+	}
+}

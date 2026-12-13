@@ -7,12 +7,14 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/tonylea/homelab-platform/poller/internal/semaphoremode"
 	"github.com/tonylea/homelab-platform/poller/internal/terrakubemode"
 )
 
 type mode func(getenv func(string) string, stdout, stderr io.Writer) int
 
 var modes = map[string]mode{
+	semaphoremode.ModeName: semaphoremode.Run,
 	terrakubemode.ModeName: terrakubemode.Run,
 }
 
