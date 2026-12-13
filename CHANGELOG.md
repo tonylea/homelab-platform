@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.14.1](https://github.com/tonylea/homelab-platform/compare/v1.14.0...v1.14.1) (2026-12-13)
+
+### Bug Fixes
+
+* **networking:** write the app DNS records as CNAMEs to the Traefik records ([f27c001](https://github.com/tonylea/homelab-platform/commit/f27c0018afafe78a2865c4063fdfd2b37cf35977))
+
 ## [1.14.0](https://github.com/tonylea/homelab-platform/compare/v1.13.0...v1.14.0) (2026-12-13)
 
 ### Features
