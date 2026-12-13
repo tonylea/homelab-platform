@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.10.1](https://github.com/tonylea/homelab-platform/compare/v1.10.0...v1.10.1) (2026-12-13)
+
+### Bug Fixes
+
+* **terraform:** drop the grafana imports, which are already in state ([200832f](https://github.com/tonylea/homelab-platform/commit/200832f6342453cd992aadffbc8ce5b79ae185e9))
+* **terraform:** manage the Cloudflare wildcard record that replaced komga and seerr ([f18cf3c](https://github.com/tonylea/homelab-platform/commit/f18cf3cdd0ab7b4d7ccb37a9b210766cc4087421))
+
 ## [1.10.0](https://github.com/tonylea/homelab-platform/compare/v1.9.0...v1.10.0) (2026-12-13)
 
 ### Features
