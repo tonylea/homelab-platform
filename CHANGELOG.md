@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.5.0](https://github.com/tonylea/homelab-platform/compare/v1.4.0...v1.5.0) (2026-12-13)
+
+### Features
+
+* **gitops:** skip workspaces whose template can apply without approval ([6fcacc3](https://github.com/tonylea/homelab-platform/commit/6fcacc3cffab571e56911b975c0382e83b4b7069))
+
 ## [1.4.0](https://github.com/tonylea/homelab-platform/compare/v1.3.2...v1.4.0) (2026-12-13)
 
 ### Features
