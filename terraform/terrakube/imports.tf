@@ -18,7 +18,7 @@ locals {
   seeded_variable_locations = {
     terrakube_endpoint = { key = "TERRAKUBE_ENDPOINT", category = "ENV" }
     terrakube_token    = { key = "TERRAKUBE_TOKEN", category = "ENV" }
-    op_service_account = { key = "op_service_account_token", category = "TERRAFORM" }
+    op_service_account = { key = "TF_VAR_op_service_account_token", category = "ENV" }
   }
 }
 
