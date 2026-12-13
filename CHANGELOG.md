@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.15.0](https://github.com/tonylea/homelab-platform/compare/v1.14.1...v1.15.0) (2026-12-13)
+
+### Features
+
+* **gitops:** take repo-poller's Semaphore mode out of dry run ([27dd41f](https://github.com/tonylea/homelab-platform/commit/27dd41fb90cec2700bd6f22ca78977653e163b1e))
+
 ## [1.14.1](https://github.com/tonylea/homelab-platform/compare/v1.14.0...v1.14.1) (2026-12-13)
 
 ### Bug Fixes
