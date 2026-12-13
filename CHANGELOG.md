@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.12.1](https://github.com/tonylea/homelab-platform/compare/v1.12.0...v1.12.1) (2026-12-13)
+
+### Bug Fixes
+
+* **ansible:** pin the role releases whose dry run completes ([9e4de07](https://github.com/tonylea/homelab-platform/commit/9e4de078a63d5a0b779ab9dd0bde543e69d8dad9))
+
 ## [1.12.0](https://github.com/tonylea/homelab-platform/compare/v1.11.1...v1.12.0) (2026-12-13)
 
 ### Features
