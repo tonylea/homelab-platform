@@ -1,3 +1,6 @@
 namespace: repo-poller
 syncOptions:
   - CreateNamespace=true
+clusterValues:
+  - value: terrakube.organizationIds[0]
+    from: terrakube.organizationId
