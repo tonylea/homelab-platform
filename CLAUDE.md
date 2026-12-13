@@ -27,6 +27,7 @@ This repo holds the shared services of a home Kubernetes cluster (networking, st
 - **Each Terraform root module reads 1Password with its own service account**, passed in as `op_service_account_token`. Tokens are never shared between modules.
 - **A resource that already exists is imported, never recreated**, unless the user agrees to a replacement.
 - **Terraform tests assert on what the code declares.** Mocks stand in only for the provider's API.
+- **A Trivy finding is fixed, not ignored, unless the user accepts the risk.** An accepted finding is ignored inline on the one resource it concerns, as `#trivy:ignore:<ID>`, under a comment giving the date it was accepted and the reason. It is never ignored repo-wide.
 - **Metrics from every app**, through a `ServiceMonitor` or `PodMonitor`. Where an app exposes none, raise it with the user.
 - **Every web UI has a URL**: an HTTPRoute on the internal Gateway as `<name>.internal.<baseDomain>`. A component running more than one pod has none, since a URL would reach one pod at random.
 - **Reuse, never blindly copy.** An existing file can be the starting point, but every line taken from it is checked for this chart, module and repo, and kept only if it fits.

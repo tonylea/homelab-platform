@@ -19,9 +19,9 @@ resource "terrakube_workspace_variable" "op_service_account_token" {
 
   organization_id  = terrakube_organization.homelab.id
   workspace_id     = terrakube_workspace_vcs.workspace[each.key].id
-  key              = "op_service_account_token"
+  key              = local.op_service_account_token_key
   description      = local.op_service_account_token_description
-  category         = "TERRAFORM"
+  category         = "ENV"
   sensitive        = true
   hcl              = false
   value_wo         = var.workspace_service_account_tokens[each.key]

@@ -13,6 +13,9 @@ locals {
   branch            = "main"
   terraform_version = "1.11.3"
 
+  # Terrakube's apply step runs the saved plan with no Terraform variables, and an ephemeral
+  # variable is never saved in a plan, so only an ENV variable reaches both plan and apply.
+  op_service_account_token_key         = "TF_VAR_op_service_account_token"
   op_service_account_token_description = "1Password service account token this workspace reads its secrets with"
   terrakube_endpoint                   = "http://terrakube-api-service.terrakube:8080"
   terrakube_endpoint_description       = "Terrakube API the terrakube provider talks to"

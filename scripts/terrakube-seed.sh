@@ -136,8 +136,8 @@ endpoint_variable_id=$(ensure "${variables_path}" key TERRAKUBE_ENDPOINT variabl
   TERRAKUBE_ENDPOINT "${terrakube_endpoint_description}" ENV TERRAKUBE_ENDPOINT_VALUE)
 token_variable_id=$(ensure "${variables_path}" key TERRAKUBE_TOKEN variable_body \
   TERRAKUBE_TOKEN "${terrakube_token_description}" ENV TERRAKUBE_TOKEN)
-service_account_variable_id=$(ensure "${variables_path}" key op_service_account_token variable_body \
-  op_service_account_token "${op_service_account_token_description}" TERRAFORM SEED_OP_SERVICE_ACCOUNT_TOKEN)
+service_account_variable_id=$(ensure "${variables_path}" key TF_VAR_op_service_account_token variable_body \
+  TF_VAR_op_service_account_token "${op_service_account_token_description}" ENV SEED_OP_SERVICE_ACCOUNT_TOKEN)
 
 cat <<IDS
 organization=${organization_id}

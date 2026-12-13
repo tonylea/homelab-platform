@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.9.0](https://github.com/tonylea/homelab-platform/compare/v1.8.1...v1.9.0) (2026-12-13)
+
+### Features
+
+* **terraform:** add the aws Terrakube workspace ([fb04a8e](https://github.com/tonylea/homelab-platform/commit/fb04a8e1904fc7ddf0377d45b294a9dcb9f01978))
+* **terraform:** manage the AWS buckets, IAM users and budget from terraform/aws ([828b5e5](https://github.com/tonylea/homelab-platform/commit/828b5e52440b6967fb3625940f755ab954353ee9))
+
+## [1.8.1](https://github.com/tonylea/homelab-platform/compare/v1.8.0...v1.8.1) (2026-12-13)
+
+### Bug Fixes
+
+* **terraform:** give workspaces their 1Password token as an environment variable ([126364e](https://github.com/tonylea/homelab-platform/commit/126364e6e686dbec76fb887bdbb236d6556cb4c0))
+
 ## [1.8.0](https://github.com/tonylea/homelab-platform/compare/v1.7.0...v1.8.0) (2026-12-13)
 
 ### Features

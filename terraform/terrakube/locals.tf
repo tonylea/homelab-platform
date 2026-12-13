@@ -3,6 +3,9 @@ locals {
     terrakube = {
       service_account = "terrakube-workspace-terrakube-ro"
     }
+    aws = {
+      service_account = "terrakube-workspace-aws-ro"
+    }
     unifi = {
       service_account = "hcp-workspace-unifi-ro"
     }

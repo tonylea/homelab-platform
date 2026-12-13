@@ -95,12 +95,12 @@ run "every_workspace_gets_a_sensitive_service_account_variable" {
   assert {
     condition = alltrue([
       for name in keys(terrakube_workspace_vcs.workspace) :
-      terrakube_workspace_variable.op_service_account_token[name].key == "op_service_account_token"
-      && terrakube_workspace_variable.op_service_account_token[name].category == "TERRAFORM"
+      terrakube_workspace_variable.op_service_account_token[name].key == "TF_VAR_op_service_account_token"
+      && terrakube_workspace_variable.op_service_account_token[name].category == "ENV"
       && terrakube_workspace_variable.op_service_account_token[name].sensitive
       && !terrakube_workspace_variable.op_service_account_token[name].hcl
     ])
-    error_message = "every workspace needs a sensitive TERRAFORM variable op_service_account_token"
+    error_message = "every workspace needs a sensitive ENV variable TF_VAR_op_service_account_token"
   }
 }
 
