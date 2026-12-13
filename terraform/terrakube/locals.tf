@@ -15,5 +15,11 @@ locals {
     grafana = {
       service_account = "hcp-workspace-grafana-rw"
     }
+    semaphore = {
+      service_account = "hcp-workspace-semaphore-ro"
+    }
+    github = {
+      service_account = "hcp-workspace-github-rw"
+    }
   }
 }
