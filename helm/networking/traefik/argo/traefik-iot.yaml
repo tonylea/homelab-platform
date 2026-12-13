@@ -11,6 +11,9 @@ clusterValues:
   - value: traefik.gateway.listeners.websecure.hostname
     from: baseDomain
     format: '*.internal.%s'
+  - value: traefik.gateway.annotations.external-dns\.kubernetes\.io/target
+    from: baseDomain
+    format: 'iot.internal.%s'
   - value: traefik.providers.file.content.http.routers.hp-printer.rule
     from: baseDomain
     format: Host(`printer.internal.%s`)

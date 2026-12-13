@@ -10,6 +10,9 @@ clusterValues:
   - value: traefik.gateway.listeners.websecure.hostname
     from: baseDomain
     format: '*.internal.%s'
+  - value: traefik.gateway.annotations.external-dns\.kubernetes\.io/target
+    from: baseDomain
+    format: 'traefik.internal.%s'
 syncOptions:
   - CreateNamespace=true
   - SkipDryRunOnMissingResource=true
