@@ -10,7 +10,7 @@ resource "github_repository" "helm_chart_sonarr" {
   delete_branch_on_merge = true
 
   lifecycle {
-    ignore_changes = [pages]
+    ignore_changes = [pages, auto_init]
   }
 }
 

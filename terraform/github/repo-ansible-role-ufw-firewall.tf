@@ -9,6 +9,10 @@ resource "github_repository" "ansible_role_ufw_firewall" {
   allow_merge_commit     = true
   allow_rebase_merge     = true
   delete_branch_on_merge = true
+
+  lifecycle {
+    ignore_changes = [auto_init]
+  }
 }
 
 resource "github_repository_vulnerability_alerts" "ansible_role_ufw_firewall" {
