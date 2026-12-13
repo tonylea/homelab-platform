@@ -7,16 +7,13 @@ data "cloudflare_zero_trust_tunnel_cloudflared" "existing" {
   }
 }
 
-data "cloudflare_dns_record" "existing" {
-  for_each = local.tunnel_dns_record_names
-
+data "cloudflare_dns_record" "existing_wildcard" {
   zone_id = data.cloudflare_zone.app_domain.id
 
   filter = {
     name = {
-      exact = each.value
+      exact = local.wildcard_record_name
     }
-    type = local.tunnel_dns_record_type
   }
 }
 
@@ -36,13 +33,8 @@ import {
 }
 
 import {
-  to = cloudflare_dns_record.komga
-  id = "${data.cloudflare_zone.app_domain.id}/${data.cloudflare_dns_record.existing["komga"].id}"
-}
-
-import {
-  to = cloudflare_dns_record.seerr
-  id = "${data.cloudflare_zone.app_domain.id}/${data.cloudflare_dns_record.existing["seerr"].id}"
+  to = cloudflare_dns_record.wildcard
+  id = "${data.cloudflare_zone.app_domain.id}/${data.cloudflare_dns_record.existing_wildcard.id}"
 }
 
 import {

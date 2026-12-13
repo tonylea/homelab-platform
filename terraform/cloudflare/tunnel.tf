@@ -1,11 +1,7 @@
 locals {
   tunnel_name = "homelab"
 
-  tunnel_dns_record_type = "CNAME"
-  tunnel_dns_record_names = {
-    komga = "komga.${local.base_domain}"
-    seerr = "seerr.${local.base_domain}"
-  }
+  wildcard_record_name = "*.${local.base_domain}"
 
   tunnel_token_item_title = "cloudflare-tunnel-token"
 }
@@ -35,19 +31,10 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
   }
 }
 
-resource "cloudflare_dns_record" "komga" {
+resource "cloudflare_dns_record" "wildcard" {
   zone_id = data.cloudflare_zone.app_domain.id
-  name    = local.tunnel_dns_record_names["komga"]
-  type    = local.tunnel_dns_record_type
-  content = "${cloudflare_zero_trust_tunnel_cloudflared.homelab.id}.cfargotunnel.com"
-  proxied = true
-  ttl     = 1
-}
-
-resource "cloudflare_dns_record" "seerr" {
-  zone_id = data.cloudflare_zone.app_domain.id
-  name    = local.tunnel_dns_record_names["seerr"]
-  type    = local.tunnel_dns_record_type
+  name    = local.wildcard_record_name
+  type    = "CNAME"
   content = "${cloudflare_zero_trust_tunnel_cloudflared.homelab.id}.cfargotunnel.com"
   proxied = true
   ttl     = 1
