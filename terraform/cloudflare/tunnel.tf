@@ -1,3 +1,15 @@
+locals {
+  tunnel_name = "homelab"
+
+  tunnel_dns_record_type = "CNAME"
+  tunnel_dns_record_names = {
+    komga = "komga.${local.base_domain}"
+    seerr = "seerr.${local.base_domain}"
+  }
+
+  tunnel_token_item_title = "cloudflare-tunnel-token"
+}
+
 data "cloudflare_zone" "app_domain" {
   filter = {
     name = local.base_domain
@@ -6,7 +18,7 @@ data "cloudflare_zone" "app_domain" {
 
 resource "cloudflare_zero_trust_tunnel_cloudflared" "homelab" {
   account_id = data.cloudflare_zone.app_domain.account.id
-  name       = "homelab"
+  name       = local.tunnel_name
   config_src = "cloudflare"
 }
 
@@ -25,8 +37,8 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "homelab" {
 
 resource "cloudflare_dns_record" "komga" {
   zone_id = data.cloudflare_zone.app_domain.id
-  name    = "komga.${local.base_domain}"
-  type    = "CNAME"
+  name    = local.tunnel_dns_record_names["komga"]
+  type    = local.tunnel_dns_record_type
   content = "${cloudflare_zero_trust_tunnel_cloudflared.homelab.id}.cfargotunnel.com"
   proxied = true
   ttl     = 1
@@ -34,8 +46,8 @@ resource "cloudflare_dns_record" "komga" {
 
 resource "cloudflare_dns_record" "seerr" {
   zone_id = data.cloudflare_zone.app_domain.id
-  name    = "seerr.${local.base_domain}"
-  type    = "CNAME"
+  name    = local.tunnel_dns_record_names["seerr"]
+  type    = local.tunnel_dns_record_type
   content = "${cloudflare_zero_trust_tunnel_cloudflared.homelab.id}.cfargotunnel.com"
   proxied = true
   ttl     = 1
@@ -48,7 +60,7 @@ data "cloudflare_zero_trust_tunnel_cloudflared_token" "homelab" {
 
 resource "onepassword_item" "cloudflare_tunnel_token" {
   vault    = data.onepassword_vault.homelab.uuid
-  title    = "cloudflare-tunnel-token"
+  title    = local.tunnel_token_item_title
   category = "password"
   password = data.cloudflare_zero_trust_tunnel_cloudflared_token.homelab.token
 }
