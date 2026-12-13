@@ -4,7 +4,8 @@ locals {
   bucket_arns     = { for prefix, name in local.bucket_names : prefix => "arn:aws:s3:::${name}" }
 }
 
-#trivy:ignore:AWS-0132 a customer managed KMS key costs 1 USD a month plus requests, half the account's 2 USD budget
+# Accepted 2026-12-13: SSE-S3, since a customer managed KMS key costs 1 USD a month, half the 2 USD budget.
+#trivy:ignore:AWS-0132
 resource "aws_s3_bucket" "bucket" {
   for_each = local.bucket_names
 
