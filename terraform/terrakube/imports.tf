@@ -1,44 +1,91 @@
+data "onepassword_item" "cluster_values" {
+  vault = data.onepassword_vault.homelab.uuid
+  title = "cluster-values"
+}
+
 locals {
-  seeded_organization_id = "74dbf60a-f69b-49e3-9210-4a86d0cb2514"
-  seeded_workspace_id    = "703dadd1-eaa2-496e-8d0d-fa5ca4261aa8"
+  cluster_values = merge([
+    for section in data.onepassword_item.cluster_values.section : {
+      for field in section.field : field.label => field.value
+    }
+  ]...)
+
+  seeded_organization_name = "homelab"
+  seeded_template_name     = "Plan, approve and apply"
+  seeded_ssh_key_name      = "homelab-platform"
+  seeded_workspace_name    = "terrakube"
+  seeded_admin_team_id     = local.cluster_values["terrakube-admin-team-id"]
+  seeded_variable_locations = {
+    terrakube_endpoint = { key = "TERRAKUBE_ENDPOINT", category = "ENV" }
+    terrakube_token    = { key = "TERRAKUBE_TOKEN", category = "ENV" }
+    op_service_account = { key = "op_service_account_token", category = "TERRAFORM" }
+  }
+}
+
+data "terrakube_organization" "seeded" {
+  name = local.seeded_organization_name
+}
+
+data "terrakube_organization_template" "seeded" {
+  organization_id = data.terrakube_organization.seeded.id
+  name            = local.seeded_template_name
+}
+
+data "terrakube_ssh" "seeded" {
+  organization_id = data.terrakube_organization.seeded.id
+  name            = local.seeded_ssh_key_name
+}
+
+data "terrakube_workspace" "seeded" {
+  organization = local.seeded_organization_name
+  name         = local.seeded_workspace_name
+}
+
+data "terrakube_workspace_variable" "seeded" {
+  for_each = local.seeded_variable_locations
+
+  organization_id = data.terrakube_organization.seeded.id
+  workspace_id    = data.terrakube_workspace.seeded.id
+  key             = each.value.key
+  category        = each.value.category
 }
 
 import {
   to = module.organization.terrakube_organization.homelab
-  id = local.seeded_organization_id
+  id = data.terrakube_organization.seeded.id
 }
 
 import {
   to = module.organization.terrakube_team.admin
-  id = "${local.seeded_organization_id},8c734495-6b4c-4d97-a812-b06d7471ce7c"
+  id = "${data.terrakube_organization.seeded.id},${local.seeded_admin_team_id}"
 }
 
 import {
   to = module.organization.terrakube_organization_template.plan_approve_apply
-  id = "${local.seeded_organization_id},946a0064-7edd-4071-8eab-e9805df8acea"
+  id = "${data.terrakube_organization.seeded.id},${data.terrakube_organization_template.seeded.id}"
 }
 
 import {
   to = module.organization.terrakube_ssh.homelab_platform
-  id = "${local.seeded_organization_id},60f2640c-f81d-42c1-84a0-44904bb16f1b"
+  id = "${data.terrakube_organization.seeded.id},${data.terrakube_ssh.seeded.id}"
 }
 
 import {
   to = module.organization.terrakube_workspace_vcs.workspace["terrakube"]
-  id = "${local.seeded_organization_id},${local.seeded_workspace_id}"
+  id = "${data.terrakube_organization.seeded.id},${data.terrakube_workspace.seeded.id}"
 }
 
 import {
   to = module.organization.terrakube_workspace_variable.terrakube_endpoint
-  id = "${local.seeded_organization_id},${local.seeded_workspace_id},ba34e0ce-d797-455b-bdcf-722d7d07eaa6"
+  id = "${data.terrakube_organization.seeded.id},${data.terrakube_workspace.seeded.id},${data.terrakube_workspace_variable.seeded["terrakube_endpoint"].id}"
 }
 
 import {
   to = module.organization.terrakube_workspace_variable.terrakube_token
-  id = "${local.seeded_organization_id},${local.seeded_workspace_id},d6888d75-a62d-47c8-8674-4d3302a0a5b6"
+  id = "${data.terrakube_organization.seeded.id},${data.terrakube_workspace.seeded.id},${data.terrakube_workspace_variable.seeded["terrakube_token"].id}"
 }
 
 import {
   to = module.organization.terrakube_workspace_variable.op_service_account_token["terrakube"]
-  id = "${local.seeded_organization_id},${local.seeded_workspace_id},e9f0c9b8-cf42-4a57-9658-4ce744216996"
+  id = "${data.terrakube_organization.seeded.id},${data.terrakube_workspace.seeded.id},${data.terrakube_workspace_variable.seeded["op_service_account"].id}"
 }
