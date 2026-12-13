@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.7.0](https://github.com/tonylea/homelab-platform/compare/v1.6.0...v1.7.0) (2026-12-13)
+
+### Features
+
+* **terraform:** add a script that seeds Terrakube for its own workspace ([84a68a6](https://github.com/tonylea/homelab-platform/commit/84a68a6e01aae5798f5a0482d0bde07c26951cb1))
+* **terraform:** declare Terrakube workspaces with a plan, approve and apply template ([d3100e9](https://github.com/tonylea/homelab-platform/commit/d3100e9b7d0ecba85ad120bff4bbbca4ee3ea0a4))
+
+### Documentation
+
+* explain when and how to run the Terrakube seed script ([9e1a6b5](https://github.com/tonylea/homelab-platform/commit/9e1a6b52551398db11a80e9fba780d2cbf3dcda2))
+
 ## [1.6.0](https://github.com/tonylea/homelab-platform/compare/v1.5.0...v1.6.0) (2026-12-13)
 
 ### Features
