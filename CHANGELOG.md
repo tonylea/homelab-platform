@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.12.0](https://github.com/tonylea/homelab-platform/compare/v1.11.1...v1.12.0) (2026-12-13)
+
+### Features
+
+* **semaphore:** read the homelab-platform repository with its existing deploy key ([5177658](https://github.com/tonylea/homelab-platform/commit/5177658a673db217a3f486765a99272ae4f2acfb))
+
+### Documentation
+
+* **terrakube:** add the Terrakube runbook ([b5b74e1](https://github.com/tonylea/homelab-platform/commit/b5b74e10c60f95ea05621dc04024ae93dd4f73bd))
+
 ## [1.11.1](https://github.com/tonylea/homelab-platform/compare/v1.11.0...v1.11.1) (2026-12-13)
 
 ### Bug Fixes
