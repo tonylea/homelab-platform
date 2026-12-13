@@ -4,8 +4,10 @@ import (
 	"context"
 	"log/slog"
 	"net/http"
+	"slices"
 	"time"
 
+	"github.com/tonylea/homelab-platform/poller/internal/approval"
 	"github.com/tonylea/homelab-platform/poller/internal/github"
 	"github.com/tonylea/homelab-platform/poller/internal/source"
 	"github.com/tonylea/homelab-platform/poller/internal/terrakube"
@@ -29,24 +31,31 @@ type branchHead struct {
 	err error
 }
 
+type templateKey struct {
+	org        string
+	templateID string
+}
+
 type poller struct {
-	config Config
-	logger *slog.Logger
-	tk     *terrakube.Client
-	gh     *github.Client
-	heads  map[branchKey]branchHead
-	report Report
+	config    Config
+	logger    *slog.Logger
+	tk        *terrakube.Client
+	gh        *github.Client
+	heads     map[branchKey]branchHead
+	templates map[templateKey]error
+	report    Report
 }
 
 func Poll(ctx context.Context, config Config, logger *slog.Logger) Report {
 	httpClient := &http.Client{Timeout: requestTimeout}
 	p := &poller{
-		config: config,
-		logger: logger,
-		tk:     terrakube.New(config.TerrakubeAPIURL, config.TerrakubeToken, httpClient),
-		gh:     github.New(config.GitHubAPIURL, config.GitHubToken, httpClient),
-		heads:  map[branchKey]branchHead{},
-		report: Report{Decisions: map[string]int{}},
+		config:    config,
+		logger:    logger,
+		tk:        terrakube.New(config.TerrakubeAPIURL, config.TerrakubeToken, httpClient),
+		gh:        github.New(config.GitHubAPIURL, config.GitHubToken, httpClient),
+		heads:     map[branchKey]branchHead{},
+		templates: map[templateKey]error{},
+		report:    Report{Decisions: map[string]int{}},
 	}
 	for _, org := range config.OrganizationIDs {
 		p.pollOrganization(ctx, org)
@@ -155,6 +164,11 @@ func (p *poller) planReason(ctx context.Context, repo source.Repository, folders
 }
 
 func (p *poller) startPlan(ctx context.Context, d decision, reason string) decision {
+	if slices.Contains(p.config.AutoApplyWorkspaces, d.workspace.Name) {
+		d.autoApply = true
+	} else if err := p.approvalBeforeApply(ctx, d.org, d.workspace.DefaultTemplate); err != nil {
+		return d.with(outcomeSkip, "template lacks approval before apply: "+err.Error())
+	}
 	if p.config.DryRun {
 		return d.with(outcomePlan, reason)
 	}
@@ -165,6 +179,24 @@ func (p *poller) startPlan(ctx context.Context, d decision, reason string) decis
 	p.report.PlansStarted++
 	d.jobID = jobID
 	return d.with(outcomePlan, reason)
+}
+
+func (p *poller) approvalBeforeApply(ctx context.Context, org, templateID string) error {
+	key := templateKey{org: org, templateID: templateID}
+	if verdict, found := p.templates[key]; found {
+		return verdict
+	}
+	verdict := p.checkTemplate(ctx, org, templateID)
+	p.templates[key] = verdict
+	return verdict
+}
+
+func (p *poller) checkTemplate(ctx context.Context, org, templateID string) error {
+	flow, err := p.tk.Template(ctx, org, templateID)
+	if err != nil {
+		return err
+	}
+	return approval.RequiredBeforeApply(flow)
 }
 
 func (d decision) with(outcome, reason string) decision {

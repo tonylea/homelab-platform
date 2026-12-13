@@ -26,6 +26,7 @@ type decision struct {
 	reason    string
 	jobID     string
 	dryRun    bool
+	autoApply bool
 }
 
 func (d decision) log(ctx context.Context, logger *slog.Logger) {
@@ -41,6 +42,7 @@ func (d decision) log(ctx context.Context, logger *slog.Logger) {
 		slog.String("decision", d.outcome),
 		slog.String("reason", d.reason),
 		slog.Bool("dry_run", d.dryRun),
+		slog.Bool("auto_apply", d.autoApply),
 	}
 	if d.jobID != "" {
 		attributes = append(attributes, slog.String("job_id", d.jobID))

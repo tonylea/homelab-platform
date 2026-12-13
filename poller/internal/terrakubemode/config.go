@@ -17,6 +17,8 @@ type Config struct {
 	GitHubAPIURL    string
 	PushgatewayURL  string
 	DryRun          bool
+
+	AutoApplyWorkspaces []string
 }
 
 func LoadConfig(getenv func(string) string) (Config, error) {
@@ -27,6 +29,8 @@ func LoadConfig(getenv func(string) string) (Config, error) {
 		GitHubToken:     getenv("GITHUB_TOKEN"),
 		GitHubAPIURL:    getenv("GITHUB_API_URL"),
 		PushgatewayURL:  getenv("PUSHGATEWAY_URL"),
+
+		AutoApplyWorkspaces: splitList(getenv("AUTO_APPLY_WORKSPACES")),
 	}
 	if config.GitHubAPIURL == "" {
 		config.GitHubAPIURL = defaultGitHubAPIURL

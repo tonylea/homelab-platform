@@ -2,6 +2,7 @@ package terrakubemode
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -30,6 +31,33 @@ type compareReply struct {
 	files  []changedFile
 }
 
+type templateReply struct {
+	status int
+	tcl    string
+}
+
+const approvedTemplateYAML = `flow:
+- type: "terraformPlan"
+  name: "Plan"
+  step: 100
+- type: "approval"
+  name: "Approve Apply"
+  step: 150
+  team: "TERRAKUBE_ADMIN"
+- type: "terraformApply"
+  name: "Apply"
+  step: 200
+`
+
+const unapprovedTemplateYAML = `flow:
+  - type: "terraformPlan"
+    name: "Plan"
+    step: 100
+  - type: "terraformApply"
+    name: "Apply"
+    step: 200
+`
+
 type createdJob struct {
 	org         string
 	contentType string
@@ -51,6 +79,8 @@ type env struct {
 	headStatus    map[string]int
 	compares      map[string]compareReply
 	headCalls     map[string]int
+	templates     map[string]templateReply
+	templateCalls map[string]int
 	compareCalls  []string
 	created       []createdJob
 }
@@ -74,7 +104,10 @@ func newEnv(t *testing.T) *env {
 		headStatus:    map[string]int{},
 		compares:      map[string]compareReply{},
 		headCalls:     map[string]int{},
+		templates:     map[string]templateReply{},
+		templateCalls: map[string]int{},
 	}
+	e.setTemplateYAML("template-1", approvedTemplateYAML)
 	e.tk = httptest.NewServer(e.terrakubeHandler())
 	e.gh = httptest.NewServer(e.githubHandler())
 	t.Cleanup(e.tk.Close)
@@ -87,6 +120,7 @@ func (e *env) terrakubeHandler() http.Handler {
 	mux.HandleFunc("GET /api/v1/organization/{org}/workspace", e.listWorkspaces)
 	mux.HandleFunc("GET /api/v1/organization/{org}/workspace/{workspace}/job", e.listJobs)
 	mux.HandleFunc("POST /api/v1/organization/{org}/job", e.createJob)
+	mux.HandleFunc("GET /api/v1/organization/{org}/template/{template}", e.getTemplate)
 	mux.HandleFunc("/", e.unexpected)
 	return mux
 }
@@ -170,6 +204,46 @@ func (e *env) listJobs(w http.ResponseWriter, r *http.Request) {
 		rows = append(rows, map[string]any{"type": "job", "id": "1", "attributes": map[string]any{"commitId": *commit, "status": "completed"}})
 	}
 	writeJSON(w, map[string]any{"data": rows})
+}
+
+func (e *env) getTemplate(w http.ResponseWriter, r *http.Request) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if !e.authorised(w, r, terrakubeToken) {
+		return
+	}
+	if r.URL.Query().Get("fields[template]") != "name,tcl" {
+		e.t.Errorf("bad template query %q", r.URL.RawQuery)
+	}
+	key := r.PathValue("org") + "/" + r.PathValue("template")
+	e.templateCalls[key]++
+	reply, found := e.templates[key]
+	if !found {
+		e.t.Errorf("unexpected template lookup %s", key)
+		w.WriteHeader(http.StatusNotFound)
+		return
+	}
+	if reply.status != 0 {
+		w.WriteHeader(reply.status)
+		return
+	}
+	w.Header().Set("Content-Type", "application/vnd.api+json")
+	_ = json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{
+		"type": "template", "id": r.PathValue("template"),
+		"attributes": map[string]any{"name": "fake template", "tcl": reply.tcl},
+	}})
+}
+
+func (e *env) setTemplateYAML(id, yaml string) {
+	e.setTemplateTCL(id, base64.StdEncoding.EncodeToString([]byte(yaml)))
+}
+
+func (e *env) setTemplateTCL(id, tcl string) {
+	e.templates["org-1/"+id] = templateReply{tcl: tcl}
+}
+
+func (e *env) setTemplateStatus(id string, status int) {
+	e.templates["org-1/"+id] = templateReply{status: status}
 }
 
 func (e *env) createJob(w http.ResponseWriter, r *http.Request) {
