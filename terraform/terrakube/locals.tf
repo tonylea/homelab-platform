@@ -1,7 +1,7 @@
 locals {
   workspaces = {
     terrakube = {
-      service_account = "terrakube-workspace-terrakube-rw"
+      service_account = "terrakube-workspace-terrakube-ro"
     }
   }
 }

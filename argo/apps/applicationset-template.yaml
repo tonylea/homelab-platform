@@ -72,7 +72,8 @@ spec:
               "devices" $iotVlanDevices)
             "cluster" (dict "podCidr" (index $annotations "homelab/cluster-pod-cidr") "serviceCidr" (index $annotations "homelab/cluster-service-cidr"))
             "hosts" $hosts
-            "unifi" (dict "gateway" (index $annotations "homelab/unifi-gateway")) }}
+            "unifi" (dict "gateway" (index $annotations "homelab/unifi-gateway"))
+            "terrakube" (dict "organizationId" (index $annotations "homelab/terrakube-organization-id")) }}
     {{- end }}
     {{- $valueFiles := list "values.yaml" }}
     {{- if hasKey $settings "valueFiles" }}

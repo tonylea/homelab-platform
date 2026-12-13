@@ -35,3 +35,4 @@ clusterValueFields:
   - cluster-service-cidr
   - hosts-mac-mini
   - unifi-gateway
+  - terrakube-organization-id
