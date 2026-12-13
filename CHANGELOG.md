@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.11.0](https://github.com/tonylea/homelab-platform/compare/v1.10.1...v1.11.0) (2026-12-13)
+
+### Features
+
+* **github:** import the existing repositories and their settings ([c9881b9](https://github.com/tonylea/homelab-platform/commit/c9881b99237dfb8abf3cd4312403b82d10a0ca56))
+* **github:** restore the helm-chart-tfc-agent repository ([484cda4](https://github.com/tonylea/homelab-platform/commit/484cda4da5f855bc9289b1e172900c3a2e0b1351))
+* **hcp:** keep only the HCP Terraform base, with no workspace for the other modules ([23c7f40](https://github.com/tonylea/homelab-platform/commit/23c7f402311d00ded40c347629fcd2e6e581b38f))
+* **semaphore:** import the existing Semaphore project and deploy keys ([c747441](https://github.com/tonylea/homelab-platform/commit/c747441a87e626ae568ff0d0478f10186d1dce92))
+* **terrakube:** add the semaphore and github workspaces ([52368cb](https://github.com/tonylea/homelab-platform/commit/52368cb0f0cfedc8579e175c4598524543101f62))
+
 ## [1.10.1](https://github.com/tonylea/homelab-platform/compare/v1.10.0...v1.10.1) (2026-12-13)
 
 ### Bug Fixes
