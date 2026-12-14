@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.3.0](https://github.com/tonylea/homelab-platform/compare/v2.2.0...v2.3.0) (2026-12-14)
+
+### Features
+
+* **semaphore:** add the homelab Mac's template, starting in check mode ([58c8250](https://github.com/tonylea/homelab-platform/commit/58c8250142f4dc96fa81d88469d46fdcb4d9ac3d))
+
 ## [2.2.0](https://github.com/tonylea/homelab-platform/compare/v2.1.0...v2.2.0) (2026-12-14)
 
 ### Features
