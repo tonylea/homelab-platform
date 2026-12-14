@@ -10,7 +10,7 @@ roles:
   - name: ufw_firewall
     src: https://github.com/tonylea/ansible-role-ufw-firewall.git
     scm: git
-    version: v1.0.0
+    version: v1.0.1
   - name: ssh_hardening
     src: https://github.com/tonylea/ansible-role-ssh-hardening.git
     scm: git
@@ -22,7 +22,7 @@ roles:
   - name: k3s
     src: https://github.com/tonylea/ansible-role-k3s.git
     scm: git
-    version: v1.4.1
+    version: v1.4.2
 
 collections:
   - name: ansible.posix
