@@ -37,3 +37,13 @@ moved {
   from = semaphoreui_project_template.cluster
   to   = semaphoreui_project_template.k3s_cluster
 }
+
+resource "semaphoreui_project_template" "homelab_mac" {
+  project_id     = semaphoreui_project.homelab.id
+  name           = "homelab-mac"
+  playbook       = "ansible/playbooks/homelab-mac/homelab-mac.yml"
+  arguments      = ["--limit", "homelab_mac", "--check", "--diff"]
+  repository_id  = semaphoreui_project_repository.homelab_platform.id
+  inventory_id   = semaphoreui_project_inventory.nodes.id
+  environment_id = module.homelab_mac_environment.id
+}

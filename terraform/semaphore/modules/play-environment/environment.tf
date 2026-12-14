@@ -19,18 +19,26 @@ locals {
       },
     ]
   }
+
+  extra_secrets = [
+    for name in var.environment_secret_names : {
+      name  = name
+      value = var.environment_secret_values[name]
+    }
+  ]
 }
 
 resource "semaphoreui_project_environment" "play" {
   project_id = var.project_id
   name       = var.name
 
-  variables = {
-    for label, value in var.cluster_values : local.variable_names[label] => value
-  }
+  variables = merge(
+    { for label, value in var.cluster_values : local.variable_names[label] => value },
+    var.extra_variables,
+  )
 
   secrets = [
-    for secret in flatten(values(local.host_secrets)) : {
+    for secret in concat(flatten(values(local.host_secrets)), local.extra_secrets) : {
       type             = "env"
       name             = secret.name
       value_wo         = secret.value
