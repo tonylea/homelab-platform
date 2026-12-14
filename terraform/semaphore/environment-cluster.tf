@@ -1,4 +1,6 @@
 data "github_repository_file" "inventory" {
+  provider = github.inventory_reader
+
   repository = "homelab-inventory"
   branch     = "main"
   file       = "hosts.yml"
