@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+{% macro dotted(address) %}{{ [address // 16777216 % 256, address // 65536 % 256, address // 256 % 256, address % 256] | join('.') }}{% endmacro %}
+{% for drive in homelab_mac_drives %}
+{% for client_network in homelab_client_networks %}
+{% set network_address, prefix_length = client_network.split('/') %}
+{% set octets = network_address.split('.') | map('int') | list %}
+{% set address = octets[0] * 16777216 + octets[1] * 65536 + octets[2] * 256 + octets[3] %}
+{% set block_size = 2 ** (32 - prefix_length | int) %}
+"{{ drive }}" -alldirs -mapall={{ ansible_facts['user_uid'] }}:{{ ansible_facts['user_gid'] }} -network {{ dotted(address // block_size * block_size) }} -mask {{ dotted(4294967296 - block_size) }}
+{% endfor %}
+{% endfor %}
