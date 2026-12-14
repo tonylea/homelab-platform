@@ -1,19 +1,18 @@
-locals {
-  cluster_hosts = [
-    "k3s-node-01",
-    "k3s-node-02",
-    "k3s-node-03",
-    "k3s-node-04",
-    "k3s-node-06",
-    "k3s-node-07",
-    "k3s-node-08",
-    "k3s-node-09",
-    "k3s-node-vm-01",
-  ]
+data "github_repository_file" "inventory" {
+  repository = "homelab-inventory"
+  branch     = "main"
+  file       = "hosts.yml"
+}
+
+module "cluster_hosts" {
+  source = "./modules/inventory-group-hosts"
+
+  inventory_yaml = data.github_repository_file.inventory.content
+  group          = "k3s_cluster"
 }
 
 ephemeral "onepassword_item" "ansible_host" {
-  for_each = toset(local.cluster_hosts)
+  for_each = toset(module.cluster_hosts.short_names)
 
   vault = data.onepassword_vault.homelab.uuid
   title = "ansible-${each.key}"
@@ -25,7 +24,7 @@ module "cluster_environment" {
   project_id     = semaphoreui_project.homelab.id
   name           = "cluster"
   cluster_values = local.cluster_values
-  hosts          = local.cluster_hosts
+  hosts          = module.cluster_hosts.short_names
 
   host_credentials = {
     for host, item in ephemeral.onepassword_item.ansible_host : host => {
