@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.1.0](https://github.com/tonylea/homelab-platform/compare/v2.0.1...v2.1.0) (2026-12-14)
+
+### Features
+
+* **semaphore:** name the cluster play's template and environment k3s-cluster ([01d614e](https://github.com/tonylea/homelab-platform/commit/01d614e639b0ce8df0a206e182a342cd2add3c95))
+* **semaphore:** run the cluster play from its own folder, limited to its group ([702172d](https://github.com/tonylea/homelab-platform/commit/702172d100d61f14f099d568d0fd3a88e1142e6d))
+* **unifi:** allow SSH from the k3s VLAN to the homelab Mac ([c68e839](https://github.com/tonylea/homelab-platform/commit/c68e839b8f68485fc6b5350d35c702cd9c28feee))
+
 ## [2.0.1](https://github.com/tonylea/homelab-platform/compare/v2.0.0...v2.0.1) (2026-12-14)
 
 ### Bug Fixes
