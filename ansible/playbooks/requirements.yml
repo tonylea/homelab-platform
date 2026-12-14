@@ -2,7 +2,7 @@ roles:
   - name: linux_baseline
     src: https://github.com/tonylea/ansible-role-linux-baseline.git
     scm: git
-    version: v1.1.0
+    version: v2.0.0
   - name: raspberry_pi_baseline
     src: https://github.com/tonylea/ansible-role-raspberry-pi-baseline.git
     scm: git
