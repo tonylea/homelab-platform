@@ -6,7 +6,7 @@ data "github_repository_file" "inventory" {
   file       = "hosts.yml"
 }
 
-module "cluster_hosts" {
+module "k3s_cluster_hosts" {
   source = "./modules/inventory-group-hosts"
 
   inventory_yaml = data.github_repository_file.inventory.content
@@ -14,19 +14,19 @@ module "cluster_hosts" {
 }
 
 ephemeral "onepassword_item" "ansible_host" {
-  for_each = toset(module.cluster_hosts.short_names)
+  for_each = toset(module.k3s_cluster_hosts.short_names)
 
   vault = data.onepassword_vault.homelab.uuid
   title = "ansible-${each.key}"
 }
 
-module "cluster_environment" {
+module "k3s_cluster_environment" {
   source = "./modules/play-environment"
 
   project_id     = semaphoreui_project.homelab.id
-  name           = "cluster"
+  name           = "k3s-cluster"
   cluster_values = local.cluster_values
-  hosts          = module.cluster_hosts.short_names
+  hosts          = module.k3s_cluster_hosts.short_names
 
   host_credentials = {
     for host, item in ephemeral.onepassword_item.ansible_host : host => {
@@ -39,4 +39,9 @@ module "cluster_environment" {
 moved {
   from = semaphoreui_project_environment.empty
   to   = module.cluster_environment.semaphoreui_project_environment.play
+}
+
+moved {
+  from = module.cluster_environment
+  to   = module.k3s_cluster_environment
 }
