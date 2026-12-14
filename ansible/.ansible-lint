@@ -8,6 +8,9 @@ mock_roles:
   - longhorn_node
   - k3s
 mock_modules:
+  - community.general.homebrew
+  - community.general.homebrew_cask
+  - community.general.homebrew_tap
   - community.general.nmcli
   - ansible.posix.sysctl
   - ansible.posix.mount
