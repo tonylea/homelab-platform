@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.2.0](https://github.com/tonylea/homelab-platform/compare/v2.1.0...v2.2.0) (2026-12-14)
+
+### Features
+
+* **ansible:** add the homelab Mac's play ([e46ff0a](https://github.com/tonylea/homelab-platform/commit/e46ff0a767294288e1c049fd211f869751b9c3fe))
+
 ## [2.1.0](https://github.com/tonylea/homelab-platform/compare/v2.0.1...v2.1.0) (2026-12-14)
 
 ### Features
