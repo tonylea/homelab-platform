@@ -23,11 +23,17 @@ resource "semaphoreui_project_inventory" "nodes" {
   }
 }
 
-resource "semaphoreui_project_template" "cluster" {
+resource "semaphoreui_project_template" "k3s_cluster" {
   project_id     = semaphoreui_project.homelab.id
-  name           = "cluster"
-  playbook       = "ansible/playbooks/cluster.yml"
+  name           = "k3s-cluster"
+  playbook       = "ansible/playbooks/k3s-cluster/k3s-cluster.yml"
+  arguments      = ["--limit", "k3s_cluster"]
   repository_id  = semaphoreui_project_repository.homelab_platform.id
   inventory_id   = semaphoreui_project_inventory.nodes.id
-  environment_id = module.cluster_environment.id
+  environment_id = module.k3s_cluster_environment.id
+}
+
+moved {
+  from = semaphoreui_project_template.cluster
+  to   = semaphoreui_project_template.k3s_cluster
 }
