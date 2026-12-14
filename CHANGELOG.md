@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.0.0](https://github.com/tonylea/homelab-platform/compare/v1.18.0...v2.0.0) (2026-12-14)
+
+### ⚠ BREAKING CHANGES
+
+* **ansible:** no login keeps sudo without a password on the nodes;
+  every login's sudo asks for its own password.
+
+### Features
+
+* **ansible:** remove passwordless sudo from every node ([9f24d67](https://github.com/tonylea/homelab-platform/commit/9f24d671a43a2e13f5d9782c71f3c54cc2615829))
+
 ## [1.18.0](https://github.com/tonylea/homelab-platform/compare/v1.17.1...v1.18.0) (2026-12-14)
 
 ### Features
