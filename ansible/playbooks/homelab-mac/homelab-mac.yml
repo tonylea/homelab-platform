@@ -1,0 +1,438 @@
+- name: Find the user who owns Homebrew
+  hosts: homelab_mac
+  gather_facts: false
+  tasks:
+    - name: Read who owns the Homebrew prefix
+      ansible.builtin.stat:
+        path: /opt/homebrew
+      become: false
+      register: homelab_mac_homebrew_prefix
+
+    - name: Check that a user owns the Homebrew prefix
+      ansible.builtin.assert:
+        that:
+          - homelab_mac_homebrew_prefix.stat.exists
+          - homelab_mac_homebrew_prefix.stat.uid != 0
+        fail_msg: /opt/homebrew must exist and belong to the user whose machine this is.
+        quiet: true
+
+    - name: Remember the Homebrew owner
+      ansible.builtin.set_fact:
+        homelab_mac_owner_name: "{{ homelab_mac_homebrew_prefix.stat.pw_name }}"
+        homelab_mac_owner_uid: "{{ homelab_mac_homebrew_prefix.stat.uid }}"
+
+- name: Homelab Mac
+  hosts: homelab_mac
+  become: true
+  become_user: "{{ homelab_mac_owner_name }}"
+  vars:
+    homelab_mac_power_settings:
+      sleep: 0
+      disksleep: 0
+      autorestart: 1
+    homelab_mac_drives:
+      - "{{ nfs_exports_media1 }}"
+      - "{{ nfs_exports_media2 }}"
+      - "{{ nfs_exports_sabrent }}"
+      - "{{ nfs_exports_samsung_t5 }}"
+      - "{{ nfs_exports_samsung_t7 }}"
+      - "{{ nfs_exports_crucial }}"
+      - "{{ nfs_exports_kingston }}"
+    homelab_mac_folders:
+      - "{{ nfs_exports_kingston }}/config-data/sonarr"
+      - "{{ nfs_exports_kingston }}/config-data/radarr"
+      - "{{ nfs_exports_kingston }}/config-data/lidarr"
+      - "{{ nfs_exports_kingston }}/config-data/bookshelf"
+      - "{{ nfs_exports_kingston }}/config-data/bazarr"
+      - "{{ nfs_exports_kingston }}/config-data/recyclarr"
+      - "{{ nfs_exports_kingston }}/config-data/kometa/assets"
+      - "{{ nfs_exports_kingston }}/config-data/kometa/backups"
+      - "{{ nfs_exports_kingston }}/config-data/home-assistant/backups"
+      - "{{ nfs_exports_kingston }}/config-data/tdarr"
+      - "{{ nfs_exports_media1 }}/Video/tv-shows/downloads"
+      - "{{ nfs_exports_media1 }}/Video/tv-shows/library"
+      - "{{ nfs_exports_media2 }}/Video/movies/downloads"
+      - "{{ nfs_exports_media2 }}/Video/movies/library"
+      - "{{ nfs_exports_media2 }}/Video/youtube/downloads"
+      - "{{ nfs_exports_media2 }}/Video/youtube/library"
+      - "{{ nfs_exports_crucial }}/music/downloads"
+      - "{{ nfs_exports_crucial }}/music/library"
+      - "{{ nfs_exports_crucial }}/Downloaders/transmission"
+      - "{{ nfs_exports_crucial }}/Downloaders/sabnzbd/incomplete"
+      - "{{ nfs_exports_crucial }}/Downloaders/sabnzbd/complete"
+      - "{{ nfs_exports_kingston }}/Books/downloads"
+      - "{{ nfs_exports_kingston }}/Books/library"
+      - "{{ nfs_exports_kingston }}/Audio/Audiobooks/downloads"
+      - "{{ nfs_exports_kingston }}/Audio/Audiobooks/library"
+      - "{{ nfs_exports_sabrent }}/comics/cache"
+      - "{{ nfs_exports_sabrent }}/comics/downloads"
+      - "{{ nfs_exports_sabrent }}/comics/library"
+      - "{{ nfs_exports_samsung_t5 }}/comics/cache"
+      - "{{ nfs_exports_samsung_t5 }}/comics/downloads"
+      - "{{ nfs_exports_samsung_t5 }}/comics/library"
+      - "{{ nfs_exports_samsung_t7 }}/comics/cache"
+      - "{{ nfs_exports_samsung_t7 }}/comics/downloads"
+      - "{{ nfs_exports_samsung_t7 }}/comics/library"
+    homelab_mac_tart: /opt/homebrew/bin/tart
+    homelab_mac_debian_image_url: https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-arm64.raw
+    homelab_mac_debian_checksums_url: https://cloud.debian.org/images/cloud/trixie/latest/SHA512SUMS
+    homelab_mac_debian_image: "{{ ansible_facts['env']['HOME'] }}/.tart/debian-13-generic-arm64.raw"
+    homelab_mac_vm_host: "{{ groups['homelab_mac_vm'][0] }}"
+    homelab_mac_vm_name: "{{ homelab_mac_vm_host.split('.')[0] }}"
+    homelab_mac_vm_mac_address: "{{ hostvars[homelab_mac_vm_host]['tart_mac_address'] }}"
+    homelab_mac_vm_login: "{{ hostvars[homelab_mac_vm_host]['ansible_user'] }}"
+    homelab_mac_vm_ansible_public_key: "{{ lookup('ansible.builtin.env', 'ANSIBLE_SSH_PUBLIC_KEY') }}"
+    homelab_mac_vm_personal_public_key: "{{ lookup('ansible.builtin.env', 'PERSONAL_SSH_PUBLIC_KEY') }}"
+    homelab_mac_vm_password_salt: "{{ homelab_mac_vm_name | hash('sha256') | truncate(16, true, '') }}"
+    homelab_mac_vm_password_hash: "{{ hostvars[homelab_mac_vm_host]['ansible_become_password'] | password_hash('sha512', homelab_mac_vm_password_salt) }}"
+    homelab_mac_vm_dir: "{{ ansible_facts['env']['HOME'] }}/.tart/vms/{{ homelab_mac_vm_name }}"
+    homelab_mac_vm_cpu: 8
+    homelab_mac_vm_memory_mb: 8192
+    homelab_mac_vm_root_disk_gb: 20
+    homelab_mac_vm_longhorn_disk_bytes: 50000000000
+    homelab_mac_vm_bridged_interface: en7
+    homelab_mac_vm_bridged_service: USB 10/100/1000 LAN
+    homelab_mac_vm_settings: "{{ homelab_mac_vm_settings_json.stdout | from_json }}"
+    homelab_mac_launch_agent_label: "{{ base_domain.split('.') | reverse | join('.') }}.tart.{{ homelab_mac_vm_name }}"
+    homelab_mac_launch_agent_plist: "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents/{{ homelab_mac_launch_agent_label }}.plist"
+    homelab_mac_launch_agent_domain: "gui/{{ homelab_mac_owner_uid }}"
+
+  tasks:
+    - name: Check that every setting this play needs is given
+      ansible.builtin.assert:
+        that:
+          - base_domain is defined
+          - personal_login is defined
+          - homelab_mac_vm_ansible_public_key | length > 0
+          - homelab_mac_vm_personal_public_key | length > 0
+          - nfs_exports_kingston is defined
+          - nfs_exports_crucial is defined
+          - nfs_exports_media1 is defined
+          - nfs_exports_media2 is defined
+          - nfs_exports_sabrent is defined
+          - nfs_exports_samsung_t5 is defined
+          - nfs_exports_samsung_t7 is defined
+        quiet: true
+
+    - name: Read the volume each drive is on
+      ansible.builtin.command:
+        argv: [df, -P, "{{ item }}"]
+      check_mode: false
+      loop: "{{ homelab_mac_drives }}"
+      register: homelab_mac_drive_volumes
+      changed_when: false
+
+    - name: Check that every drive is a mounted volume before anything is written to it
+      ansible.builtin.assert:
+        that: item.stdout_lines[-1].split(None, 5)[5] == item.item
+        fail_msg: "{{ item.item }} is not a mounted volume."
+        quiet: true
+      loop: "{{ homelab_mac_drive_volumes.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+
+    - name: Tap Tart's Homebrew repository
+      community.general.homebrew_tap:
+        name: openai/tools
+
+    - name: Install Tart
+      community.general.homebrew:
+        name: openai/tools/tart
+        state: latest
+
+    - name: Install Plex
+      community.general.homebrew_cask:
+        name: plex-media-server
+        state: present
+
+    - name: Read power settings
+      ansible.builtin.command: pmset -g
+      check_mode: false
+      register: homelab_mac_pmset_current
+      changed_when: false
+
+    - name: Set power settings
+      ansible.builtin.command: pmset -a {{ item.key }} {{ item.value }}
+      become: true
+      become_user: root
+      loop: "{{ homelab_mac_power_settings | dict2items }}"
+      when: homelab_mac_pmset_current.stdout is not search('(?m)^\\s*' ~ item.key ~ '\\s+' ~ item.value ~ '(\\s|$)')
+      changed_when: true
+
+    - name: Read Spotlight indexing on the drives
+      ansible.builtin.command:
+        argv: [mdutil, -s, "{{ item }}"]
+      check_mode: false
+      loop: "{{ homelab_mac_drives }}"
+      register: homelab_mac_spotlight_status
+      changed_when: false
+
+    - name: Turn Spotlight indexing off on the drives
+      ansible.builtin.command:
+        argv: [mdutil, -i, "off", "{{ item.item }}"]
+      become: true
+      become_user: root
+      loop: "{{ homelab_mac_spotlight_status.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when: "'Indexing disabled.' not in item.stdout"
+      changed_when: true
+
+    - name: Create the folders the cluster's apps mount
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0755"
+      loop: "{{ homelab_mac_folders }}"
+
+    - name: Write the NFS exports
+      ansible.builtin.template:
+        src: exports.j2
+        dest: /etc/exports
+        owner: root
+        group: wheel
+        mode: "0644"
+        validate: nfsd -F %s checkexports
+      become: true
+      become_user: root
+      notify: Reload the NFS exports
+
+    - name: Write the NFS settings
+      ansible.builtin.template:
+        src: nfs.conf.j2
+        dest: /etc/nfs.conf
+        owner: root
+        group: wheel
+        mode: "0644"
+      become: true
+      become_user: root
+      notify: Restart nfsd
+
+    - name: Read whether nfsd is enabled
+      ansible.builtin.command: nfsd status
+      become: true
+      become_user: root
+      check_mode: false
+      register: homelab_mac_nfsd_status
+      changed_when: false
+      failed_when: false
+
+    - name: Enable nfsd
+      ansible.builtin.command: nfsd enable
+      become: true
+      become_user: root
+      when: homelab_mac_nfsd_status.rc != 0
+      changed_when: true
+
+    - name: Read the USB adaptor's addresses
+      ansible.builtin.command:
+        argv: [ifconfig, "{{ homelab_mac_vm_bridged_interface }}"]
+      check_mode: false
+      register: homelab_mac_bridged_ifconfig
+      changed_when: false
+
+    - name: Keep macOS's own addresses off the USB adaptor
+      ansible.builtin.command:
+        argv: [networksetup, "{{ item.command }}", "{{ homelab_mac_vm_bridged_service }}"]
+      become: true
+      become_user: root
+      loop:
+        - family: inet
+          command: -setv4off
+        - family: inet6
+          command: -setv6off
+      loop_control:
+        label: "{{ item.family }}"
+      when: homelab_mac_bridged_ifconfig.stdout is search('(?m)^\\s+' ~ item.family ~ ' ')
+      changed_when: true
+
+    - name: Check whether the VM exists
+      ansible.builtin.stat:
+        path: "{{ homelab_mac_vm_dir }}/config.json"
+      register: homelab_mac_vm_config
+
+    - name: Create the VM from Debian's image
+      when: not homelab_mac_vm_config.stat.exists
+      block:
+        - name: Download Debian's image
+          ansible.builtin.get_url:
+            url: "{{ homelab_mac_debian_image_url }}"
+            dest: "{{ homelab_mac_debian_image }}"
+            checksum: sha512:{{ homelab_mac_debian_checksums_url }}
+            mode: "0644"
+
+        - name: Create the VM
+          ansible.builtin.command:
+            argv: ["{{ homelab_mac_tart }}", create, --linux, "{{ homelab_mac_vm_name }}"]
+          changed_when: true
+
+        - name: Load Debian's image as the VM's root disk
+          ansible.builtin.command:
+            argv: ["{{ homelab_mac_tart }}", set, "{{ homelab_mac_vm_name }}", --disk, "{{ homelab_mac_debian_image }}"]
+          changed_when: true
+
+        - name: Grow the VM's root disk
+          ansible.builtin.command:
+            argv: ["{{ homelab_mac_tart }}", set, "{{ homelab_mac_vm_name }}", --disk-size, "{{ homelab_mac_vm_root_disk_gb }}"]
+          changed_when: true
+      rescue:
+        - name: Delete the half-made VM
+          ansible.builtin.command:
+            argv: ["{{ homelab_mac_tart }}", delete, "{{ homelab_mac_vm_name }}"]
+          changed_when: true
+          failed_when: false
+
+        - name: Stop after a failed VM creation
+          ansible.builtin.fail:
+            msg: Creating {{ homelab_mac_vm_name }} failed; the half-made VM is deleted, so the next run starts again.
+      always:
+        - name: Delete Debian's image
+          ansible.builtin.file:
+            path: "{{ homelab_mac_debian_image }}"
+            state: absent
+
+    - name: Check whether the VM exists now
+      ansible.builtin.stat:
+        path: "{{ homelab_mac_vm_dir }}/config.json"
+      register: homelab_mac_vm_config_now
+
+    - name: Read the VM's settings
+      ansible.builtin.command:
+        argv: ["{{ homelab_mac_tart }}", get, "{{ homelab_mac_vm_name }}", --format, json]
+      check_mode: false
+      register: homelab_mac_vm_settings_json
+      changed_when: false
+      when: homelab_mac_vm_config_now.stat.exists
+
+    - name: Set the VM's CPUs, memory and MAC
+      ansible.builtin.command:
+        argv:
+          - "{{ homelab_mac_tart }}"
+          - set
+          - "{{ homelab_mac_vm_name }}"
+          - --cpu
+          - "{{ homelab_mac_vm_cpu }}"
+          - --memory
+          - "{{ homelab_mac_vm_memory_mb }}"
+          - --mac
+          - "{{ homelab_mac_vm_mac_address }}"
+      when:
+        - homelab_mac_vm_config_now.stat.exists
+        - >-
+          homelab_mac_vm_settings.CPU != homelab_mac_vm_cpu
+          or homelab_mac_vm_settings.Memory != homelab_mac_vm_memory_mb
+          or homelab_mac_vm_settings.MACAddress != homelab_mac_vm_mac_address
+      notify: Restart the VM
+      changed_when: true
+
+    - name: Create the Longhorn disk
+      ansible.builtin.command:
+        argv: [mkfile, -n, "{{ homelab_mac_vm_longhorn_disk_bytes }}", "{{ homelab_mac_vm_dir }}/longhorn.img"]
+        creates: "{{ homelab_mac_vm_dir }}/longhorn.img"
+
+    - name: Create the seed folder
+      ansible.builtin.file:
+        path: "{{ homelab_mac_vm_dir }}/seed"
+        state: directory
+        mode: "0755"
+
+    - name: Write the seed's cloud-init user data
+      ansible.builtin.template:
+        src: user-data.j2
+        dest: "{{ homelab_mac_vm_dir }}/seed/user-data"
+        mode: "0644"
+      no_log: true
+      register: homelab_mac_seed_user_data
+
+    - name: Write the seed's cloud-init meta data
+      ansible.builtin.template:
+        src: meta-data.j2
+        dest: "{{ homelab_mac_vm_dir }}/seed/meta-data"
+        mode: "0644"
+      register: homelab_mac_seed_meta_data
+
+    - name: Check whether the seed ISO exists
+      ansible.builtin.stat:
+        path: "{{ homelab_mac_vm_dir }}/seed.iso"
+      register: homelab_mac_seed_iso
+
+    - name: Build the seed ISO
+      ansible.builtin.command:
+        argv:
+          - hdiutil
+          - makehybrid
+          - -iso
+          - -joliet
+          - -default-volume-name
+          - cidata
+          - -ov
+          - -o
+          - "{{ homelab_mac_vm_dir }}/seed.iso"
+          - "{{ homelab_mac_vm_dir }}/seed"
+      when: homelab_mac_seed_user_data is changed or homelab_mac_seed_meta_data is changed or not homelab_mac_seed_iso.stat.exists
+      changed_when: true
+
+    - name: Create the LaunchAgents folder
+      ansible.builtin.file:
+        path: "{{ ansible_facts['env']['HOME'] }}/Library/LaunchAgents"
+        state: directory
+        mode: "0755"
+
+    - name: Write the VM's LaunchAgent
+      ansible.builtin.template:
+        src: launch-agent.plist.j2
+        dest: "{{ homelab_mac_launch_agent_plist }}"
+        mode: "0644"
+      notify: Restart the VM
+
+    - name: Apply changes to the VM
+      ansible.builtin.meta: flush_handlers
+
+    - name: Read whether the VM's LaunchAgent is loaded
+      ansible.builtin.command:
+        argv: [launchctl, print, "{{ homelab_mac_launch_agent_domain }}/{{ homelab_mac_launch_agent_label }}"]
+      become: true
+      become_user: root
+      check_mode: false
+      register: homelab_mac_launch_agent_loaded
+      changed_when: false
+      failed_when: homelab_mac_launch_agent_loaded.rc not in [0, 113]
+
+    - name: Start the VM
+      ansible.builtin.command:
+        argv: [launchctl, bootstrap, "{{ homelab_mac_launch_agent_domain }}", "{{ homelab_mac_launch_agent_plist }}"]
+      become: true
+      become_user: root
+      when: homelab_mac_launch_agent_loaded.rc == 113
+      changed_when: true
+
+  handlers:
+    - name: Reload the NFS exports
+      ansible.builtin.command: nfsd update
+      become: true
+      become_user: root
+      changed_when: true
+
+    - name: Restart nfsd
+      ansible.builtin.command: nfsd restart
+      become: true
+      become_user: root
+      changed_when: true
+
+    - name: Stop the VM's LaunchAgent
+      ansible.builtin.command:
+        argv: [launchctl, bootout, "{{ homelab_mac_launch_agent_domain }}/{{ homelab_mac_launch_agent_label }}"]
+      become: true
+      become_user: root
+      listen: Restart the VM
+      register: homelab_mac_launch_agent_stopped
+      changed_when: homelab_mac_launch_agent_stopped.rc == 0
+      failed_when: homelab_mac_launch_agent_stopped.rc not in [0, 3, 113]
+
+    - name: Start the VM's LaunchAgent again
+      ansible.builtin.command:
+        argv: [launchctl, bootstrap, "{{ homelab_mac_launch_agent_domain }}", "{{ homelab_mac_launch_agent_plist }}"]
+      become: true
+      become_user: root
+      listen: Restart the VM
+      changed_when: true

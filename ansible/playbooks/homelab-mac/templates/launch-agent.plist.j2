@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>{{ homelab_mac_launch_agent_label }}</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>{{ homelab_mac_tart }}</string>
+    <string>run</string>
+    <string>{{ homelab_mac_vm_name }}</string>
+    <string>--no-graphics</string>
+    <string>--net-bridged={{ homelab_mac_vm_bridged_interface }}</string>
+    <string>--disk={{ homelab_mac_vm_dir }}/longhorn.img</string>
+    <string>--disk={{ homelab_mac_vm_dir }}/seed.iso:ro</string>
+{% for drive in homelab_mac_drives %}
+    <string>--dir={{ drive | basename | lower | replace(' ', '-') }}:{{ drive }}</string>
+{% endfor %}
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+</dict>
+</plist>

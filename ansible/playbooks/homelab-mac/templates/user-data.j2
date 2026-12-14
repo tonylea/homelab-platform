@@ -1,0 +1,14 @@
+#cloud-config
+users:
+  - name: {{ homelab_mac_vm_login }}
+    groups: [sudo]
+    shell: /bin/bash
+    lock_passwd: false
+    passwd: {{ homelab_mac_vm_password_hash }}
+    ssh_authorized_keys:
+      - {{ homelab_mac_vm_ansible_public_key }}
+  - name: {{ personal_login }}
+    groups: [sudo]
+    shell: /bin/bash
+    ssh_authorized_keys:
+      - {{ homelab_mac_vm_personal_public_key }}
