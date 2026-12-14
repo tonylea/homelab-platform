@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.17.0](https://github.com/tonylea/homelab-platform/compare/v1.16.0...v1.17.0) (2026-12-14)
+
+### Features
+
+* **semaphore:** run Ansible with each host's own login and sudo password ([c34a127](https://github.com/tonylea/homelab-platform/commit/c34a127c609d9c5ae3a60f729c697db536a53888))
+
 ## [1.16.0](https://github.com/tonylea/homelab-platform/compare/v1.15.0...v1.16.0) (2026-12-13)
 
 ### Features
