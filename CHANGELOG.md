@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.17.1](https://github.com/tonylea/homelab-platform/compare/v1.17.0...v1.17.1) (2026-12-14)
+
+### Bug Fixes
+
+* **semaphore:** read the inventory with its own read-only token ([78434ad](https://github.com/tonylea/homelab-platform/commit/78434ad1d212a971a3764764906493aa1aaac077))
+
 ## [1.17.0](https://github.com/tonylea/homelab-platform/compare/v1.16.0...v1.17.0) (2026-12-14)
 
 ### Features
