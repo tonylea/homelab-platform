@@ -11,15 +11,15 @@ variables {
     "nfs-exports-kingston" = "192.0.2.10:/export"
     "hosts-mac-mini"       = "192.0.2.20"
   }
-  hosts = ["k3s-node-01", "k3s-node-vm-01"]
+  hosts = ["node-a", "node-b"]
   host_credentials = {
-    "k3s-node-01" = {
-      login           = "example-user-01"
-      become_password = "unused-01"
+    "node-a" = {
+      login           = "example-user-a"
+      become_password = "unused-a"
     }
-    "k3s-node-vm-01" = {
-      login           = "example-user-vm-01"
-      become_password = "unused-vm-01"
+    "node-b" = {
+      login           = "example-user-b"
+      become_password = "unused-b"
     }
   }
 }
@@ -72,10 +72,10 @@ run "each_host_gets_a_login_and_a_password_env_secret_named_after_it" {
     condition = (
       toset([for secret in semaphoreui_project_environment.play.secrets : secret.name])
       == toset([
-        "LOGIN_K3S_NODE_01",
-        "BECOME_PASSWORD_K3S_NODE_01",
-        "LOGIN_K3S_NODE_VM_01",
-        "BECOME_PASSWORD_K3S_NODE_VM_01",
+        "LOGIN_NODE_A",
+        "BECOME_PASSWORD_NODE_A",
+        "LOGIN_NODE_B",
+        "BECOME_PASSWORD_NODE_B",
       ])
     )
     error_message = "each host must get LOGIN_ and BECOME_PASSWORD_ secrets followed by its upper-cased name with dashes turned into underscores"
@@ -100,7 +100,7 @@ run "a_host_without_credentials_is_rejected" {
   }
 
   variables {
-    hosts = ["k3s-node-01", "k3s-node-02"]
+    hosts = ["node-a", "node-c"]
   }
 
   expect_failures = [var.host_credentials]
@@ -114,7 +114,7 @@ run "a_repeated_host_is_rejected" {
   }
 
   variables {
-    hosts = ["k3s-node-01", "k3s-node-01"]
+    hosts = ["node-a", "node-a"]
   }
 
   expect_failures = [var.hosts]
