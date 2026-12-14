@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.0.1](https://github.com/tonylea/homelab-platform/compare/v2.0.0...v2.0.1) (2026-12-14)
+
+### Bug Fixes
+
+* **ansible:** retry ufw when its capability check races k3s's ruleset sync ([99c6434](https://github.com/tonylea/homelab-platform/commit/99c64346bc2f8cda2afbcf09030b0d9819726842))
+
 ## [2.0.0](https://github.com/tonylea/homelab-platform/compare/v1.18.0...v2.0.0) (2026-12-14)
 
 ### ⚠ BREAKING CHANGES
