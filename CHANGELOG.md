@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [1.18.0](https://github.com/tonylea/homelab-platform/compare/v1.17.1...v1.18.0) (2026-12-14)
+
+### Features
+
+* **ansible:** stop giving Ansible's login passwordless sudo ([26eeddf](https://github.com/tonylea/homelab-platform/commit/26eeddfe5c05a5f0a11a7ae25b4de4ee96bf6aa0))
+
 ## [1.17.1](https://github.com/tonylea/homelab-platform/compare/v1.17.0...v1.17.1) (2026-12-14)
 
 ### Bug Fixes
