@@ -119,3 +119,67 @@ run "a_repeated_host_is_rejected" {
 
   expect_failures = [var.hosts]
 }
+
+run "extra_variables_join_the_cluster_details" {
+  command = plan
+
+  module {
+    source = "./modules/play-environment"
+  }
+
+  variables {
+    extra_variables = {
+      example_person = "example-person"
+    }
+  }
+
+  assert {
+    condition = (
+      toset(keys(semaphoreui_project_environment.play.variables))
+      == toset(["base_domain", "nfs_exports_kingston", "hosts_mac_mini", "example_person"])
+    )
+    error_message = "extra variables must be added beside the variables made from the cluster details"
+  }
+}
+
+run "extra_environment_secrets_are_env_secrets_named_as_given" {
+  command = plan
+
+  module {
+    source = "./modules/play-environment"
+  }
+
+  variables {
+    environment_secret_names = ["EXAMPLE_PUBLIC_KEY"]
+    environment_secret_values = {
+      EXAMPLE_PUBLIC_KEY = "unused-key"
+    }
+  }
+
+  assert {
+    condition = (
+      toset([for secret in semaphoreui_project_environment.play.secrets : secret.name])
+      == toset(["LOGIN_NODE_A", "BECOME_PASSWORD_NODE_A", "LOGIN_NODE_B", "BECOME_PASSWORD_NODE_B", "EXAMPLE_PUBLIC_KEY"])
+    )
+    error_message = "an extra environment secret must be added beside each host's login and sudo password"
+  }
+
+  assert {
+    condition     = alltrue([for secret in semaphoreui_project_environment.play.secrets : secret.type == "env"])
+    error_message = "every secret, the extra ones too, must be of type env"
+  }
+}
+
+run "an_extra_environment_secret_without_a_value_is_rejected" {
+  command = plan
+
+  module {
+    source = "./modules/play-environment"
+  }
+
+  variables {
+    environment_secret_names = ["EXAMPLE_PUBLIC_KEY"]
+  }
+
+  expect_failures = [var.environment_secret_values]
+}

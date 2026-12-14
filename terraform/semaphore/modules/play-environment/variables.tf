@@ -37,3 +37,33 @@ variable "host_credentials" {
     error_message = "host_credentials must hold a login and a sudo password for every host"
   }
 }
+
+variable "extra_variables" {
+  description = "Variables added beside the cluster details, by name"
+  type        = map(string)
+  default     = {}
+}
+
+variable "environment_secret_names" {
+  description = "Names of the extra environment variables the play gets as secrets"
+  type        = list(string)
+  default     = []
+
+  validation {
+    condition     = length(var.environment_secret_names) == length(distinct(var.environment_secret_names))
+    error_message = "environment_secret_names must not repeat a name"
+  }
+}
+
+variable "environment_secret_values" {
+  description = "Value of each extra environment secret, by name, written to Semaphore and never stored in state"
+  type        = map(string)
+  sensitive   = true
+  ephemeral   = true
+  default     = {}
+
+  validation {
+    condition     = alltrue([for name in var.environment_secret_names : contains(keys(var.environment_secret_values), name)])
+    error_message = "environment_secret_values must hold a value for every name in environment_secret_names"
+  }
+}

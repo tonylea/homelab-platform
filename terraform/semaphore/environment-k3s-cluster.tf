@@ -13,13 +13,6 @@ module "k3s_cluster_hosts" {
   group          = "k3s_cluster"
 }
 
-ephemeral "onepassword_item" "ansible_host" {
-  for_each = toset(module.k3s_cluster_hosts.short_names)
-
-  vault = data.onepassword_vault.homelab.uuid
-  title = "ansible-${each.key}"
-}
-
 module "k3s_cluster_environment" {
   source = "./modules/play-environment"
 
@@ -29,10 +22,7 @@ module "k3s_cluster_environment" {
   hosts          = module.k3s_cluster_hosts.short_names
 
   host_credentials = {
-    for host, item in ephemeral.onepassword_item.ansible_host : host => {
-      login           = item.username
-      become_password = item.password
-    }
+    for host in module.k3s_cluster_hosts.short_names : host => local.ansible_host_credentials[host]
   }
 }
 
