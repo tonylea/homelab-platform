@@ -435,5 +435,4 @@
       become: true
       become_user: root
       listen: Restart the VM
-
       changed_when: true
