@@ -16,19 +16,14 @@ ephemeral "onepassword_item" "semaphore_api_token" {
   title = "semaphore-api-token"
 }
 
-ephemeral "onepassword_item" "homelab_ssh_key" {
+ephemeral "onepassword_item" "ansible_ssh_key" {
   vault = data.onepassword_vault.homelab.uuid
-  title = "homelab-ssh-key"
+  title = "ansible-ssh-key"
 }
 
 ephemeral "onepassword_item" "homelab_platform_deploy_key" {
   vault = data.onepassword_vault.homelab.uuid
   title = "homelab-platform-deploy-key"
-}
-
-data "onepassword_item" "homelab_ssh_login" {
-  vault = data.onepassword_vault.homelab.uuid
-  title = "homelab-ssh-login"
 }
 
 provider "github" {
