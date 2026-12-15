@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.5.0](https://github.com/tonylea/homelab-platform/compare/v2.4.0...v2.5.0) (2026-12-15)
+
+### Features
+
+* **alloy:** strip colour codes from pod logs and keep Home Assistant's logger name ([244f7ce](https://github.com/tonylea/homelab-platform/commit/244f7ce2a40448dd5236b06e34694749f2d64b3a))
+
 ## [2.4.0](https://github.com/tonylea/homelab-platform/compare/v2.3.0...v2.4.0) (2026-12-14)
 
 ### Features
