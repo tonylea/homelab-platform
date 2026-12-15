@@ -89,11 +89,23 @@ alloy:
         // metadata, not a label.
         loki.process "pod_logs" {
           stage.cri {}
+          stage.decolorize {}
           // Plex logs at DEBUG by default; those lines stay in its own log files.
           stage.match {
             selector            = "{namespace=\"media\", container=\"plex-logs\"} |= \" DEBUG - \""
             action              = "drop"
             drop_counter_reason = "plex_debug"
+          }
+          stage.match {
+            selector = "{namespace=\"home-automation\", container=\"home-assistant\"}"
+            stage.regex {
+              expression = `^\S+ \S+ [A-Z]+ \(\S+\) \[(?P<logger>[^\]]+)\]`
+            }
+            stage.structured_metadata {
+              values = {
+                logger = "logger",
+              }
+            }
           }
           stage.structured_metadata {
             values = {
