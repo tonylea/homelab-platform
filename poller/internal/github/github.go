@@ -61,6 +61,9 @@ func (c *Client) Tags(ctx context.Context, owner, repo string) ([]Tag, error) {
 			return nil, err
 		}
 		for _, row := range response {
+			if row.Commit.SHA == "" {
+				return nil, fmt.Errorf("tag %s has no commit sha", row.Name)
+			}
 			all = append(all, Tag{Name: row.Name, Commit: row.Commit.SHA})
 		}
 		if len(response) < tagsPageSize {

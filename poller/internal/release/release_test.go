@@ -170,6 +170,9 @@ func TestNewestReleaseCases(t *testing.T) {
 		"exactly one full page": {
 			tags: exactlyOnePage, want: Release{"v1.0.99", oldCommit}, found: true, tagCalls: 2,
 		},
+		"tag without a commit": {
+			tags: []tag{tagAt("v1.1.0", ""), tagAt("v1.0.0", oldCommit)}, wantErr: true, tagCalls: 1,
+		},
 		"failure": {
 			tagStatus: http.StatusInternalServerError, wantErr: true, tagCalls: 1,
 		},
