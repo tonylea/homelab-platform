@@ -1,5 +1,13 @@
 # homelab-platform
 
+The shared services of a home Kubernetes cluster, the Terraform for the accounts and network around it, and the Ansible that builds its machines.
+
+Everything is deployed from the newest release tag: Argo CD syncs the charts in `helm/`, Terrakube plans the Terraform in `terraform/`, and Semaphore runs the plays in `ansible/playbooks/`.
+
+- [Terraform](docs/terraform.md): how a change is applied, and what each file holds.
+- [Naming convention](docs/naming-convention.md): names in Terraform and UniFi.
+- [Terrakube runbook](docs/terrakube-runbook.md): adding a workspace, rotating secrets, restoring the database, upgrading, and troubleshooting.
+
 ## Terrakube seed script
 
 `scripts/terrakube-seed.sh` creates what Terrakube needs before the `terrakube` workspace can run for the first time:

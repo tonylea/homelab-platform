@@ -2,13 +2,20 @@
 
 Procedures for running Terrakube, which applies the Terraform in this repository. Each section is a numbered procedure for one task.
 
-Terrakube runs in the namespace `terrakube`, from `helm/terraform/terrakube`. Its organisation, template, SSH key and workspaces are declared in `terraform/terrakube`, which the `terrakube` workspace applies to itself. `helm/gitops/repo-poller` runs the CronJob that starts plans.
+Terrakube runs in the namespace `terrakube`, from `helm/terraform/terrakube`. Its organisation, template, SSH key and workspaces are declared in `terraform/terrakube`, which the `terrakube` workspace applies to itself. `helm/gitops/repo-poller` runs the CronJob that starts plans, at the commit of this repository's newest release.
 
 Terrakube holds no secret of its own: every value below lives in a 1Password item in the vault Homelab and reaches the cluster through an ExternalSecret.
 
+## What a job runs
+
+- **A job the poller starts** runs the commit of the newest release tag at or above 1.0.0. A merge cuts a release only when it holds a `feat`, `fix`, `perf` or `revert` commit. Any other merge starts nothing, and its changes wait for the next release.
+- **A job started by hand in Terrakube's UI** runs the head of the branch `main`, not the release. It can hold merged changes that no release holds yet, and approving it applies them. Compare `main` with the newest release before approving one.
+
+After a job started by hand, the poller does nothing for that workspace until a release newer than the job's commit changes its folder.
+
 ## Adding a workspace
 
-A workspace runs the folder `terraform/<workspace>` on the branch `main`. The workspace needs a 1Password service account that its Terraform reads secrets with.
+A workspace runs the folder `terraform/<workspace>`, at the commit of the newest release. The workspace needs a 1Password service account that its Terraform reads secrets with.
 
 1. In 1Password, create a service account named `terrakube-workspace-<workspace>-ro` (or `-rw` when the workspace writes 1Password items), with access to the vault Homelab only. This step can only be done by hand.
 2. Store its token in the item "1Password Service Account: terrakube-workspace-`<workspace>`-ro" in the vault Homelab, in the field `credential`. The `terrakube` workspace reads the token from there, so the item's title must match the account name exactly.
@@ -21,15 +28,16 @@ A workspace runs the folder `terraform/<workspace>` on the branch `main`. The wo
    }
    ```
 
-5. Open a pull request. Every `onepassword_item` the new workspace reads must hold its custom fields inside a section, because provider 3.4.1 drops custom fields that sit outside a section.
-6. After the merge, the repo poller starts a plan of the `terrakube` workspace within a minute, since a file under `terraform/terrakube` changed. Open the Terrakube UI, read the plan, and approve it as a member of the team `TERRAKUBE_ADMIN`.
+5. Open a pull request with a `feat` commit, so that its merge cuts a release. Every `onepassword_item` the new workspace reads must hold its custom fields inside a section, because provider 3.4.1 drops custom fields that sit outside a section.
+6. The merge cuts a release. Within about a minute of it, the repo poller starts a plan of the `terrakube` workspace, since the release changes a file under `terraform/terrakube`. Open the Terrakube UI, read the plan, and approve it as a member of the team `TERRAKUBE_ADMIN`.
 7. The apply creates the workspace, and nothing else changes. The code gives it:
    - the template "Plan, approve and apply": a plan, then an approval by `TERRAKUBE_ADMIN`, then an apply;
    - the SSH key `homelab-platform`, which is the read deploy key of this repository;
-   - the branch `main`, the folder `/terraform/<workspace>`, Terraform 1.11.3 and `require_approve_to_apply`;
+   - the folder `/terraform/<workspace>`, Terraform 1.11.3 and `require_approve_to_apply`;
+   - the branch `main`, which only a job started by hand follows;
    - the variable `TF_VAR_op_service_account_token`, sensitive, in the category ENV.
 8. The variable is ENV on purpose. Terrakube gives a Terraform-category variable to the plan only and not to the apply, and an ephemeral value is never saved in a plan, so only an ENV variable reaches both steps.
-9. The poller finds a workspace with no earlier job and starts its first plan within a minute. Approve it in the Terrakube UI.
+9. The poller finds a workspace with no earlier job and starts its first plan, at the newest release, within a minute. Approve it in the Terrakube UI.
 
 ## Rotating each secret
 
@@ -47,7 +55,7 @@ Two things decide how fast a new value takes effect:
   kubectl delete pod <pod> -n <namespace>
   ```
 
-A Terraform value written with a `*_wo` argument is not read again until its `*_wo_version` is bumped in a pull request and the workspace applies.
+A Terraform value written with a `*_wo` argument is not read again until its `*_wo_version` is raised in a pull request and the workspace applies. The poller starts that plan when a release holds the change. Where a procedure below opens a pull request for Terraform, the plan to approve starts within about a minute of the release that holds the merge.
 
 ### terrakube-admin
 
@@ -66,7 +74,7 @@ A Terraform value written with a `*_wo` argument is not read again until its `*_
 1. Write the new values to the item.
 2. Force a sync of the three ExternalSecrets in `terrakube`.
 3. Delete the pods of the API, the executor and Valkey. All of them read these values at start. The API and the executor read `internalSecret` from this one item, so both pick up a change together once their pods restart, and `valkeyPassword` has to change in all three places together.
-4. Terrakube tokens are JWTs that the API issues (issuer `Terrakube`). After changing `patSecret`, check that the poller's team token and `terrakube-workspace-token` still work: look at `repo_poller_run_success` and start a plan on the `terrakube` workspace. When either fails, mint it again with the `repo-poller-terrakube-token` or `terrakube-workspace-token` procedure below.
+4. Terrakube tokens are JWTs that the API issues (issuer `Terrakube`). After changing `patSecret`, check that the poller's team token and `terrakube-workspace-token` still work: look at `repo_poller_run_success`, and start a plan on the `terrakube` workspace in the UI. That plan runs the head of `main`, not the release: read its result and reject it if it holds changes. When either fails, mint it again with the `repo-poller-terrakube-token` or `terrakube-workspace-token` procedure below.
 
 ### terrakube-s3
 
@@ -219,31 +227,43 @@ Terrakube's Postgres is the CloudNativePG cluster `terrakube-postgres`. It is ba
    - the JVM ceilings in `JAVA_TOOL_OPTIONS`, `-Xmx1g` for the API and `-Xmx512m` for the executor, which are provisional: compare them with the memory the pods use after the upgrade;
    - the `startupProbe.failureThreshold` override of the API, which allows a slow first start;
    - the Dex image tag.
-5. Open a pull request with a `feat` or `fix` commit, because only those cut a release, and Argo follows the newest release tag.
+5. Open a pull request with a `feat` or `fix` commit, so that its merge cuts a release. Argo follows the newest release tag.
 6. After the release, Argo deploys the chart. Watch the API pod start, then check the Terrakube UI and that the poller's next run succeeds.
-7. Read the newest `terrakube-io/terrakube` provider release notes, for a line that names the Terrakube version it supports (the notes of provider 0.30.0 name 2.34.0). The provider is pinned in `terraform/terrakube/versions.tf` and in its lock file. When no note names the new version, support is unknown: run a plan of the `terrakube` workspace on the new version before relying on it.
+7. Read the newest `terrakube-io/terrakube` provider release notes, for a line that names the Terrakube version it supports (the notes of provider 0.30.0 name 2.34.0). The provider is pinned in `terraform/terrakube/versions.tf` and in its lock file. When no note names the new version, support is unknown: start a plan of the `terrakube` workspace in the UI before relying on it. That plan runs the head of `main`, not the release.
 
 ## When the poller stops starting plans
 
-The CronJob `repo-poller` in the namespace `repo-poller` runs every minute and pushes its metrics to the Pushgateway when it ends.
+The CronJob `repo-poller-terrakube` in the namespace `repo-poller` runs every minute and pushes its metrics to the Pushgateway when it ends. Its sibling `repo-poller-semaphore` starts Semaphore's runs by the same rule: see the last step.
 
-1. Check the metrics of the job `repo-poller`, with the label `mode="terrakube"`:
+1. Check that the change is in a release. The poller follows the newest release tag at or above 1.0.0, so a merge that cut no release starts nothing:
+
+   ```sh
+   git fetch --tags
+   git tag --contains <commit>
+   ```
+
+   No output means that no release holds the commit yet.
+2. Check the metrics of the job `repo-poller`, with the label `mode="terrakube"`:
    - `repo_poller_run_success` is 1 when the run finished without a Terrakube failure, and 0 when it did not;
    - `repo_poller_last_run_timestamp_seconds` shows when the last run finished. When it is older than a few minutes, the CronJob is not running: look at its Jobs and events;
    - `repo_poller_workspaces{decision="..."}` counts the workspaces by decision (`skip`, `none`, `plan` and `error`), and `repo_poller_workspace_errors` and `repo_poller_plans_started` count errors and started plans.
-2. Read the decision lines in Loki. Each run writes one JSON line per workspace, with the message `workspace decision`. Query the namespace `repo-poller`:
+3. Read the decision lines in Loki. Each run writes one JSON line per workspace, with the message `workspace decision`. Query the namespace `repo-poller`:
 
    ```logql
    {namespace="repo-poller"} | json | decision != ""
    ```
 
-   The fields are `org`, `workspace_id`, `workspace`, `repo`, `branch`, `folders`, `head`, `last_seen`, `decision`, `reason`, `dry_run`, `auto_apply` and, when a plan started, `job_id`. Find the time of the change first, then count the lines around it, then read the raw lines of the workspace.
-3. Read the `decision` and the `reason`:
-   - `skip`: the workspace is deleted, locked, has a source that is not a GitHub repository, has no default template, or has no branch. A `reason` that begins with "template lacks approval before apply" means the approval guard held the workspace back, because its template has no approval step before every apply step.
-   - `none`: either `head equals last-seen commit`, so the `commitId` of the workspace's last job already equals the head of the branch, or `no change under the folder`.
+   The fields are `org`, `workspace_id`, `workspace`, `repo`, `branch`, `folders`, `release`, `release_commit`, `last_seen`, `decision`, `reason`, `dry_run`, `auto_apply` and, when a plan started, `job_id`. Find the time of the release first, then count the lines around it, then read the raw lines of the workspace.
+4. Read the `decision` and the `reason`:
+   - `skip`: the workspace is deleted, locked, has a source that is not a GitHub repository, has no default template, or has no branch. `repository has no release at or above 1.0.0` means that the repository's releases are still 0.x, or that it has none. A `reason` that begins with "template lacks approval before apply" means the approval guard held the workspace back, because its template has no approval step before every apply step.
+   - `none`: one of three reasons:
+     - `release equals last-seen commit`: the workspace's last job already ran the release's commit;
+     - `last-seen commit is newer than the release`: the last job was started by hand from the head of `main`. The poller waits for a newer release;
+     - `no change under the folder`: the release changes nothing under the workspace's folder.
    - `plan`: a plan was started, for `no last-seen commit`, `folder is the repository root`, `change under the folder`, or a failed or truncated comparison.
-   - `error`: the `reason` names the step that failed, such as looking up the branch head or creating the job.
-4. When the run itself fails, the log line `list workspaces failed` carries `token_refused`. When it is true, a token has expired or been revoked. Both tokens last 365 days. Rotate `repo-poller-terrakube-token` or `repo-poller-github-token` above.
-5. When no workspace is listed at all, check the organisation ID the CronJob reads. It is `global.terrakube.organizationId`, which comes from the field `terrakube-organization-id` of the 1Password item `cluster-values`, and reaches the CronJob as `TERRAKUBE_ORG_IDS`. A wrong or empty value lists no workspace.
-6. When GitHub answers with errors in the `reason` of a workspace (the branch head or the comparison), check the rate limit of the token in `repo-poller-github-token`. The failing workspaces recover on a later run.
-7. A plan that was started but did not run is in Terrakube, not in the poller: open the workspace in the Terrakube UI and check its jobs.
+   - `error`: the `reason` names the step that failed, such as looking up the newest release or creating the job.
+5. When the run itself fails, the log line `list workspaces failed` carries `token_refused`. When it is true, a token has expired or been revoked. Both tokens last 365 days. Rotate `repo-poller-terrakube-token` or `repo-poller-github-token` above.
+6. When no workspace is listed at all, check the organisation ID the CronJob reads. It is `global.terrakube.organizationId`, which comes from the field `terrakube-organization-id` of the 1Password item `cluster-values`, and reaches the CronJob as `TERRAKUBE_ORG_IDS`. A wrong or empty value lists no workspace.
+7. When GitHub answers with errors in the `reason` of a workspace (the newest release or the comparison), check the rate limit of the token in `repo-poller-github-token`. The failing workspaces recover on a later run.
+8. A plan that was started but did not run is in Terrakube, not in the poller: open the workspace in the Terrakube UI and check its jobs.
+9. For a play that did not run, look at the CronJob `repo-poller-semaphore` in the same way. Its metrics have the label `mode="semaphore"`, and its decision lines have the message `template decision`, with `project`, `template` and `folder` in place of the workspace's fields, and `task_id` when a run started. Its `none` has one more reason, `task in progress`. A started run is a real run against real hosts: no step waits for approval. It runs the play at the release's commit, with the inventory from the head of the private `homelab-inventory` repository.
