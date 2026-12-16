@@ -9,6 +9,7 @@ import (
 
 	"github.com/tonylea/homelab-platform/poller/internal/approval"
 	"github.com/tonylea/homelab-platform/poller/internal/github"
+	"github.com/tonylea/homelab-platform/poller/internal/release"
 	"github.com/tonylea/homelab-platform/poller/internal/source"
 	"github.com/tonylea/homelab-platform/poller/internal/terrakube"
 )
@@ -21,16 +22,6 @@ type Report struct {
 	PlansStarted    int
 }
 
-type branchKey struct {
-	repo   source.Repository
-	branch string
-}
-
-type branchHead struct {
-	sha string
-	err error
-}
-
 type templateKey struct {
 	org        string
 	templateID string
@@ -40,8 +31,7 @@ type poller struct {
 	config    Config
 	logger    *slog.Logger
 	tk        *terrakube.Client
-	gh        *github.Client
-	heads     map[branchKey]branchHead
+	releases  *release.Tracker
 	templates map[templateKey]error
 	report    Report
 }
@@ -52,8 +42,7 @@ func Poll(ctx context.Context, config Config, logger *slog.Logger) Report {
 		config:    config,
 		logger:    logger,
 		tk:        terrakube.New(config.TerrakubeAPIURL, config.TerrakubeToken, httpClient),
-		gh:        github.New(config.GitHubAPIURL, config.GitHubToken, httpClient),
-		heads:     map[branchKey]branchHead{},
+		releases:  release.NewTracker(github.New(config.GitHubAPIURL, config.GitHubToken, httpClient)),
 		templates: map[templateKey]error{},
 		report:    Report{Decisions: map[string]int{}},
 	}
@@ -93,11 +82,14 @@ func (p *poller) decide(ctx context.Context, org string, workspace terrakube.Wor
 		return d.with(outcomeSkip, reason)
 	}
 
-	head := p.branchHead(ctx, repo, branch)
-	if head.err != nil {
-		return d.failed("look up branch head", head.err)
+	newest, found, err := p.releases.Newest(ctx, repo)
+	if err != nil {
+		return d.failed("look up newest release", err)
 	}
-	d.head = head.sha
+	if !found {
+		return d.with(outcomeSkip, "repository has no release at or above 1.0.0")
+	}
+	d.release, d.releaseCommit = newest.Tag, newest.Commit
 
 	lastSeen, err := p.tk.LastSeenCommit(ctx, org, workspace.ID)
 	if err != nil {
@@ -105,14 +97,11 @@ func (p *poller) decide(ctx context.Context, org string, workspace terrakube.Wor
 	}
 	d.lastSeen = lastSeen
 
-	if d.head == d.lastSeen {
-		return d.with(outcomeNone, "head equals last-seen commit")
+	verdict := p.releases.Decide(ctx, repo, folders, lastSeen, newest.Commit)
+	if !verdict.Start {
+		return d.with(outcomeNone, verdict.Reason)
 	}
-	planReason := p.planReason(ctx, repo, folders, lastSeen, head.sha)
-	if planReason == "" {
-		return d.with(outcomeNone, "no change under the folder")
-	}
-	return p.startPlan(ctx, d, planReason)
+	return p.startPlan(ctx, d, verdict.Reason)
 }
 
 func inspect(workspace terrakube.Workspace) (source.Repository, string, []string, string) {
@@ -134,35 +123,6 @@ func inspect(workspace terrakube.Workspace) (source.Repository, string, []string
 	return repo, branch, folders, ""
 }
 
-func (p *poller) branchHead(ctx context.Context, repo source.Repository, branch string) branchHead {
-	key := branchKey{repo: repo, branch: branch}
-	if cached, found := p.heads[key]; found {
-		return cached
-	}
-	sha, err := p.gh.BranchHead(ctx, repo.Owner, repo.Name, branch)
-	p.heads[key] = branchHead{sha: sha, err: err}
-	return p.heads[key]
-}
-
-func (p *poller) planReason(ctx context.Context, repo source.Repository, folders []string, lastSeen, head string) string {
-	if lastSeen == "" {
-		return "no last-seen commit"
-	}
-	if source.IncludesRoot(folders) {
-		return "folder is the repository root"
-	}
-	changes, err := p.gh.ChangesBetween(ctx, repo.Owner, repo.Name, lastSeen, head)
-	switch {
-	case err != nil:
-		return "compare failed: " + err.Error()
-	case changes.Truncated:
-		return "compare file list is truncated"
-	case source.AnyUnder(folders, changes.Paths):
-		return "change under the folder"
-	}
-	return ""
-}
-
 func (p *poller) startPlan(ctx context.Context, d decision, reason string) decision {
 	if slices.Contains(p.config.AutoApplyWorkspaces, d.workspace.Name) {
 		d.autoApply = true
@@ -172,7 +132,7 @@ func (p *poller) startPlan(ctx context.Context, d decision, reason string) decis
 	if p.config.DryRun {
 		return d.with(outcomePlan, reason)
 	}
-	jobID, err := p.tk.CreateJob(ctx, d.org, d.workspace.ID, d.workspace.DefaultTemplate, d.head)
+	jobID, err := p.tk.CreateJob(ctx, d.org, d.workspace.ID, d.workspace.DefaultTemplate, d.releaseCommit)
 	if err != nil {
 		return d.failed("create job", err)
 	}

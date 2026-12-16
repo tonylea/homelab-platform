@@ -15,18 +15,19 @@ const (
 )
 
 type decision struct {
-	project   semaphore.Project
-	template  semaphore.Template
-	repo      string
-	branch    string
-	folder    string
-	head      string
-	lastSeen  string
-	outcome   string
-	reason    string
-	taskID    int
-	dryRun    bool
-	autoApply bool
+	project       semaphore.Project
+	template      semaphore.Template
+	repo          string
+	branch        string
+	folder        string
+	release       string
+	releaseCommit string
+	lastSeen      string
+	outcome       string
+	reason        string
+	taskID        int
+	dryRun        bool
+	autoApply     bool
 }
 
 func (d decision) with(outcome, reason string) decision {
@@ -49,7 +50,8 @@ func (d decision) log(ctx context.Context, logger *slog.Logger) {
 		slog.String("repo", d.repo),
 		slog.String("branch", d.branch),
 		slog.String("folder", d.folder),
-		slog.String("head", d.head),
+		slog.String("release", d.release),
+		slog.String("release_commit", d.releaseCommit),
 		slog.String("last_seen", d.lastSeen),
 		slog.String("decision", d.outcome),
 		slog.String("reason", d.reason),

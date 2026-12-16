@@ -21,7 +21,7 @@ func stepYAML(stepType string, number int) string {
 
 func TestApprovedTemplateStartsPlan(t *testing.T) {
 	e := newEnv(t)
-	e.setHead(repoMain, newCommit)
+	e.setRelease(repoName, "v2.0.0", newCommit)
 	e.addWorkspaces("org-1", workspace("ws-1"))
 	got := e.run(nil)
 	decision := got.only(t)
@@ -65,7 +65,7 @@ func TestTemplateWithoutApprovalIsSkipped(t *testing.T) {
 	for name, configure := range cases {
 		t.Run(name, func(t *testing.T) {
 			e := newEnv(t)
-			e.setHead(repoMain, newCommit)
+			e.setRelease(repoName, "v2.0.0", newCommit)
 			configure(e)
 			e.addWorkspaces("org-1", workspace("ws-1"))
 			got := e.run(nil)
@@ -80,7 +80,7 @@ func TestTemplateWithoutApprovalIsSkipped(t *testing.T) {
 
 func TestApprovalStepNumberDecidesNotListOrder(t *testing.T) {
 	e := newEnv(t)
-	e.setHead(repoMain, newCommit)
+	e.setRelease(repoName, "v2.0.0", newCommit)
 	e.setTemplateYAML("template-1", flowYAML(stepYAML("terraformApply", 200), stepYAML("approval", 150), stepYAML("terraformPlan", 100)))
 	e.addWorkspaces("org-1", workspace("ws-1"))
 	if decision := e.run(nil).only(t); decision["decision"] != "plan" || len(e.created) != 1 {
@@ -90,7 +90,7 @@ func TestApprovalStepNumberDecidesNotListOrder(t *testing.T) {
 
 func TestPlanDestroyBeforeApprovalStillPlans(t *testing.T) {
 	e := newEnv(t)
-	e.setHead(repoMain, newCommit)
+	e.setRelease(repoName, "v2.0.0", newCommit)
 	e.setTemplateYAML("template-1", flowYAML(stepYAML("terraformPlanDestroy", 50), stepYAML("approval", 100), stepYAML("terraformDestroy", 200)))
 	e.addWorkspaces("org-1", workspace("ws-1"))
 	if decision := e.run(nil).only(t); decision["decision"] != "plan" {
@@ -100,7 +100,7 @@ func TestPlanDestroyBeforeApprovalStillPlans(t *testing.T) {
 
 func TestSkippedTemplateErrorIsInTheReason(t *testing.T) {
 	e := newEnv(t)
-	e.setHead(repoMain, newCommit)
+	e.setRelease(repoName, "v2.0.0", newCommit)
 	e.setTemplateStatus("template-1", http.StatusInternalServerError)
 	e.addWorkspaces("org-1", workspace("ws-1"))
 	reason, _ := e.run(nil).only(t)["reason"].(string)
@@ -111,7 +111,7 @@ func TestSkippedTemplateErrorIsInTheReason(t *testing.T) {
 
 func TestAutoApplyWorkspaceBypassesTheGuard(t *testing.T) {
 	e := newEnv(t)
-	e.setHead(repoMain, newCommit)
+	e.setRelease(repoName, "v2.0.0", newCommit)
 	e.setTemplateYAML("template-1", unapprovedTemplateYAML)
 	e.addWorkspaces("org-1", workspace("ws-1"), workspace("ws-2"))
 	got := e.run(map[string]string{"AUTO_APPLY_WORKSPACES": " other , workspace-ws-1 ,,"})
@@ -132,7 +132,7 @@ func TestAutoApplyWorkspaceBypassesTheGuard(t *testing.T) {
 
 func TestAutoApplyWorkspaceDoesNotReadTheTemplate(t *testing.T) {
 	e := newEnv(t)
-	e.setHead(repoMain, newCommit)
+	e.setRelease(repoName, "v2.0.0", newCommit)
 	e.setTemplateYAML("template-1", unapprovedTemplateYAML)
 	e.addWorkspaces("org-1", workspace("ws-1"))
 	decision := e.run(map[string]string{"AUTO_APPLY_WORKSPACES": "workspace-ws-1"}).only(t)
@@ -143,7 +143,7 @@ func TestAutoApplyWorkspaceDoesNotReadTheTemplate(t *testing.T) {
 
 func TestDryRunStillAppliesTheGuard(t *testing.T) {
 	e := newEnv(t)
-	e.setHead(repoMain, newCommit)
+	e.setRelease(repoName, "v2.0.0", newCommit)
 	e.setTemplateYAML("template-1", unapprovedTemplateYAML)
 	e.addWorkspaces("org-1", workspace("ws-1"))
 	decision := e.run(map[string]string{"DRY_RUN": "true"}).only(t)
@@ -156,7 +156,7 @@ func TestWorkspacesSharingATemplateReadItOnce(t *testing.T) {
 	for name, template := range map[string]string{"approved": approvedTemplateYAML, "unapproved": unapprovedTemplateYAML} {
 		t.Run(name, func(t *testing.T) {
 			e := newEnv(t)
-			e.setHead(repoMain, newCommit)
+			e.setRelease(repoName, "v2.0.0", newCommit)
 			e.setTemplateYAML("template-1", template)
 			e.addWorkspaces("org-1", workspace("ws-1"), workspace("ws-2", func(w *terrakube.Workspace) { w.Folder = "stacks/other" }))
 			got := e.run(nil)
@@ -169,7 +169,7 @@ func TestWorkspacesSharingATemplateReadItOnce(t *testing.T) {
 
 func TestFailedTemplateReadIsCached(t *testing.T) {
 	e := newEnv(t)
-	e.setHead(repoMain, newCommit)
+	e.setRelease(repoName, "v2.0.0", newCommit)
 	e.setTemplateStatus("template-1", http.StatusInternalServerError)
 	e.addWorkspaces("org-1", workspace("ws-1"), workspace("ws-2"))
 	got := e.run(nil)
@@ -180,7 +180,7 @@ func TestFailedTemplateReadIsCached(t *testing.T) {
 
 func TestSameTemplateIDInTwoOrganisationsIsReadForEach(t *testing.T) {
 	e := newEnv(t)
-	e.setHead(repoMain, newCommit)
+	e.setRelease(repoName, "v2.0.0", newCommit)
 	e.addWorkspaces("org-1", workspace("ws-1"))
 	e.addWorkspaces("org-2", workspace("ws-2"))
 	e.templates["org-2/template-1"] = templateReply{tcl: e.templates[orgOneTemplate].tcl}
@@ -192,7 +192,7 @@ func TestSameTemplateIDInTwoOrganisationsIsReadForEach(t *testing.T) {
 
 func TestUnchangedWorkspaceNeverReadsItsTemplate(t *testing.T) {
 	e := newEnv(t)
-	e.setHead(repoMain, newCommit)
+	e.setRelease(repoName, "v2.0.0", newCommit)
 	e.setLastSeen("ws-1", newCommit)
 	e.addWorkspaces("org-1", workspace("ws-1"))
 	got := e.run(nil)
