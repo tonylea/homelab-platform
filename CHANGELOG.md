@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.6.0](https://github.com/tonylea/homelab-platform/compare/v2.5.0...v2.6.0) (2026-12-16)
+
+### Features
+
+* **poller:** follow each repo's newest release instead of its branch head ([00f99fa](https://github.com/tonylea/homelab-platform/commit/00f99fa4716048331ee303894013f19bee157380))
+* **poller:** refuse a release tag that has no commit ([9724505](https://github.com/tonylea/homelab-platform/commit/97245057489a62ac74c3c069d9037e0247f36142))
+
 ## [2.5.0](https://github.com/tonylea/homelab-platform/compare/v2.4.0...v2.5.0) (2026-12-15)
 
 ### Features
