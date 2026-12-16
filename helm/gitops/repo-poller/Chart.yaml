@@ -1,5 +1,5 @@
 apiVersion: v2
 name: repo-poller
-description: The poller that watches GitHub and starts Terrakube plans when a repository changes
+description: The poller that starts Terrakube plans and Semaphore runs when a release changes their folder
 type: application
 version: 1.0.0
