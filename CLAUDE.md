@@ -1,21 +1,26 @@
 # homelab-platform
 
-This repo holds the shared services of a home Kubernetes cluster (networking, storage, secrets, GitOps, databases, runners and observability), the Terraform for the accounts and network around it, and the Ansible that builds its nodes.
+This repo holds the shared services of a home Kubernetes cluster (networking, storage, secrets, GitOps, databases, runners and observability), the Terraform for the accounts and network around it, and the Ansible that builds its nodes and the homelab Mac.
 
 ## Layout
 
 - `helm/<group>/<chart>`: one chart per function, grouped by area.
 - `helm/<group>/<chart>/argo/<release>.yaml`: the chart's Argo settings file, one per release. It holds the namespace, sync options, and each chart value that takes a domain or cluster detail.
 - `argo/root.yaml` and `argo/apps/<group>.yaml`: the root Application, and one ApplicationSet per group, which generates an Argo app from every settings file in that group. `argo/apps/applicationset-template.yaml` is the shared template they are built from.
-- `terraform/<name>`: one root module per folder.
-- `ansible/playbooks`: the plays that build the nodes.
+- `terraform/<name>`: one root module per folder, each run by the Terrakube workspace of the same name, which `terraform/terrakube` declares. `terraform/hcp`, the base of an HCP Terraform organisation, has no workspace.
+- `ansible/playbooks/<play>`: one folder per play, each run by its own Semaphore template, which `terraform/semaphore` declares.
+- `poller/`: the Go source of `repo-poller`, which starts the Terrakube plans and Semaphore runs. A merge that changes it publishes an image, and `helm/gitops/repo-poller` pins the image to use.
+- `docs/`: the Terraform layout, the naming convention and the Terrakube runbook.
+- `scripts/`: scripts run by hand.
 
 ## Rules
 
 - **Everything goes in by pull request, which the user merges.** Open one pull request for everything that can merge together.
-- **A chart change takes effect through a release.** Argo follows the newest release tag, and a merge cuts a release only when it holds a `feat`, `fix`, `perf` or `revert` commit.
+- **Every change takes effect through a release.** Argo and `repo-poller` both follow the newest release tag, and a merge cuts a release only when it holds a `feat`, `fix`, `perf` or `revert` commit. A merge without one waits for the next release, which carries its changes whatever their commit types.
+- **Know what a release starts before opening the pull request.** A release that changes `terraform/<name>` starts that workspace's plan, which waits for the user's approval. A release that changes a play's folder starts a real run of that play against its hosts, with no approval. The pull request says at the top what it will start.
+- **A job started by hand in Terrakube's UI runs the head of `main`, not the release**, so it can apply changes no release holds yet.
 - **Code over UI.** Anything that can be done by code is done by code. Where a step can only be done by hand, give the user exact instructions or a paste-ready command with every known value filled in, and wait.
-- **Domains and cluster details never appear in the repo**: neither of the homelab's two domains in any form, dashes for dots included, nor the cluster's IP addresses, host names, NFS exports, or StorageClass, Gateway and Multus network names. They are kept in 1Password. Charts get them as `global` Helm values, which `argo/apps/applicationset-template.yaml` builds and a settings file's `clusterValues` maps onto chart values. Terraform reads them from the `cluster-values` 1Password item. CI fails on a domain or a private IP address; tests use `example.invalid` and 192.0.2.0/24.
+- **Domains and cluster details never appear in the repo**: neither of the homelab's two domains in any form, dashes for dots included, nor the cluster's IP addresses, host names, NFS exports, or StorageClass, Gateway and Multus network names. Host names are kept in the private `homelab-inventory` repo, and the rest in 1Password. Charts get them as `global` Helm values, which `argo/apps/applicationset-template.yaml` builds and a settings file's `clusterValues` maps onto chart values. Terraform reads them from the `cluster-values` 1Password item, and playbooks get them as Semaphore variables named after the `global` keys in snake_case. CI fails on a domain or a private IP address; tests use `example.invalid` and 192.0.2.0/24.
 - **Never run `op` and never read 1Password.** Write the `op` command for the user to run, and ask the user what an item holds.
 - **Nothing is run against the cluster unless the user asks for it**, reads included. For logs, metrics and traces use the Grafana MCP tools.
 - **Never run `terraform apply`.**
@@ -26,10 +31,10 @@ This repo holds the shared services of a home Kubernetes cluster (networking, st
 - **One chart per function.** Each chart here wraps one of three things: the project's own chart, where it is official or widely used and does what is needed; a `helm-chart-<name>` repo created by `terraform/github`, where the project publishes none; or, for a few manifests with no image of their own, templates in the chart folder.
 - **Each Terraform root module reads 1Password with its own service account**, passed in as `op_service_account_token`. Tokens are never shared between modules.
 - **A resource that already exists is imported, never recreated**, unless the user agrees to a replacement.
-- **Terraform tests assert on what the code declares.** Mocks stand in only for the provider's API.
+- **Terraform tests assert on what the code declares.** Mocks stand in only for the provider's API. Read `docs/terraform.md` and `docs/naming-convention.md` before writing Terraform.
 - **A Trivy finding is fixed, not ignored, unless the user accepts the risk.** An accepted finding is ignored inline on the one resource it concerns, as `#trivy:ignore:<ID>`, under a comment giving the date it was accepted and the reason. It is never ignored repo-wide.
 - **Metrics from every app**, through a `ServiceMonitor` or `PodMonitor`. Where an app exposes none, raise it with the user.
-- **Every web UI has a URL**: an HTTPRoute on the internal Gateway as `<name>.internal.<baseDomain>`. A component running more than one pod has none, since a URL would reach one pod at random.
+- **Every web UI has a URL**: an HTTPRoute on the internal Gateway as `<name>.internal.<baseDomain>`. external-dns writes its DNS record from the route, so `terraform/unifi` gets none. A component running more than one pod has none, since a URL would reach one pod at random.
 - **Reuse, never blindly copy.** An existing file can be the starting point, but every line taken from it is checked for this chart, module and repo, and kept only if it fits.
 
 ## Who does what
