@@ -28,7 +28,17 @@ type changedFile struct {
 
 type compareReply struct {
 	status int
+	state  string
 	files  []changedFile
+}
+
+type tagEntry struct {
+	Name   string         `json:"name"`
+	Commit map[string]any `json:"commit"`
+}
+
+func tagAt(name, sha string) tagEntry {
+	return tagEntry{Name: name, Commit: map[string]any{"sha": sha}}
 }
 
 type templateReply struct {
@@ -75,10 +85,10 @@ type env struct {
 	jobCommits    map[string]*string
 	jobsStatus    map[string]int
 	createStatus  map[string]int
-	heads         map[string]string
-	headStatus    map[string]int
+	tags          map[string][]tagEntry
+	tagStatus     map[string]int
 	compares      map[string]compareReply
-	headCalls     map[string]int
+	tagCalls      map[string]int
 	templates     map[string]templateReply
 	templateCalls map[string]int
 	compareCalls  []string
@@ -100,10 +110,10 @@ func newEnv(t *testing.T) *env {
 		jobCommits:    map[string]*string{},
 		jobsStatus:    map[string]int{},
 		createStatus:  map[string]int{},
-		heads:         map[string]string{},
-		headStatus:    map[string]int{},
+		tags:          map[string][]tagEntry{},
+		tagStatus:     map[string]int{},
 		compares:      map[string]compareReply{},
-		headCalls:     map[string]int{},
+		tagCalls:      map[string]int{},
 		templates:     map[string]templateReply{},
 		templateCalls: map[string]int{},
 	}
@@ -127,7 +137,8 @@ func (e *env) terrakubeHandler() http.Handler {
 
 func (e *env) githubHandler() http.Handler {
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /repos/{owner}/{repo}/branches/{branch...}", e.branchHead)
+	mux.HandleFunc("GET /repos/{owner}/{repo}/tags", e.listTags)
+	mux.HandleFunc("GET /repos/{owner}/{repo}/branches/{branch...}", e.refuseBranchLookup)
 	mux.HandleFunc("GET /repos/{owner}/{repo}/compare/{spec}", e.compare)
 	mux.HandleFunc("/", e.unexpected)
 	return mux
@@ -274,7 +285,7 @@ func (e *env) createJob(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, map[string]any{"data": map[string]any{"type": "job", "id": fmt.Sprintf("job-%d", len(e.created))}})
 }
 
-func (e *env) branchHead(w http.ResponseWriter, r *http.Request) {
+func (e *env) listTags(w http.ResponseWriter, r *http.Request) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if !e.authorised(w, r, githubToken) {
@@ -283,19 +294,34 @@ func (e *env) branchHead(w http.ResponseWriter, r *http.Request) {
 	if r.Header.Get("Accept") != "application/vnd.github+json" || r.Header.Get("X-GitHub-Api-Version") != "2022-11-28" || r.Header.Get("User-Agent") != "repo-poller" {
 		e.t.Errorf("missing GitHub headers on %s", r.URL.Path)
 	}
-	key := r.PathValue("owner") + "/" + r.PathValue("repo") + "@" + r.PathValue("branch")
-	e.headCalls[key]++
-	if status := e.headStatus[key]; status != 0 {
+	key := r.PathValue("owner") + "/" + r.PathValue("repo")
+	e.tagCalls[key]++
+	if status := e.tagStatus[key]; status != 0 {
 		w.WriteHeader(status)
 		return
 	}
-	sha, found := e.heads[key]
+	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+	size, _ := strconv.Atoi(r.URL.Query().Get("per_page"))
+	if page < 1 || size != 100 {
+		e.t.Errorf("bad tag paging page=%d per_page=%d", page, size)
+	}
+	all, found := e.tags[key]
 	if !found {
-		e.t.Errorf("unexpected branch lookup %s", key)
+		e.t.Errorf("unexpected tag lookup %s", key)
 		w.WriteHeader(http.StatusNotFound)
 		return
 	}
-	writeJSON(w, map[string]any{"commit": map[string]any{"sha": sha}})
+	start := min((page-1)*size, len(all))
+	end := min(start+size, len(all))
+	rows := all[start:end]
+	if rows == nil {
+		rows = []tagEntry{}
+	}
+	writeJSON(w, rows)
+}
+
+func (e *env) refuseBranchLookup(_ http.ResponseWriter, r *http.Request) {
+	e.t.Errorf("poller looked up a branch: %s", r.URL.Path)
 }
 
 func (e *env) compare(w http.ResponseWriter, r *http.Request) {
@@ -319,7 +345,11 @@ func (e *env) compare(w http.ResponseWriter, r *http.Request) {
 	if r.URL.RawQuery != "per_page=1" {
 		e.t.Errorf("bad compare query %q", r.URL.RawQuery)
 	}
-	writeJSON(w, map[string]any{"files": reply.files})
+	state := reply.state
+	if state == "" {
+		state = "ahead"
+	}
+	writeJSON(w, map[string]any{"status": state, "files": reply.files})
 }
 
 func writeJSON(w http.ResponseWriter, value any) {
@@ -394,8 +424,16 @@ func (e *env) addWorkspaces(org string, workspaces ...terrakube.Workspace) {
 	e.organizations[org] = append(e.organizations[org], workspaces...)
 }
 
-func (e *env) setHead(repoBranch, sha string) {
-	e.heads[repoBranch] = sha
+func (e *env) setTags(repo string, tags ...tagEntry) {
+	e.tags[repo] = tags
+}
+
+func (e *env) setRelease(repo, tag, sha string) {
+	e.setTags(repo, tagAt(tag, sha))
+}
+
+func (e *env) setBehind(repo, last, release string) {
+	e.compares[repo+"@"+last+"..."+release] = compareReply{state: "behind"}
 }
 
 func (e *env) setLastSeen(workspaceID, commit string) {

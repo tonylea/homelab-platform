@@ -15,18 +15,19 @@ const (
 )
 
 type decision struct {
-	org       string
-	workspace terrakube.Workspace
-	repo      string
-	branch    string
-	folders   []string
-	head      string
-	lastSeen  string
-	outcome   string
-	reason    string
-	jobID     string
-	dryRun    bool
-	autoApply bool
+	org           string
+	workspace     terrakube.Workspace
+	repo          string
+	branch        string
+	folders       []string
+	release       string
+	releaseCommit string
+	lastSeen      string
+	outcome       string
+	reason        string
+	jobID         string
+	dryRun        bool
+	autoApply     bool
 }
 
 func (d decision) log(ctx context.Context, logger *slog.Logger) {
@@ -37,7 +38,8 @@ func (d decision) log(ctx context.Context, logger *slog.Logger) {
 		slog.String("repo", d.repo),
 		slog.String("branch", d.branch),
 		slog.Any("folders", d.folders),
-		slog.String("head", d.head),
+		slog.String("release", d.release),
+		slog.String("release_commit", d.releaseCommit),
 		slog.String("last_seen", d.lastSeen),
 		slog.String("decision", d.outcome),
 		slog.String("reason", d.reason),

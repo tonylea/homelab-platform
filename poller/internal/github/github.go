@@ -2,15 +2,18 @@ package github
 
 import (
 	"context"
-	"errors"
+	"fmt"
 	"net/http"
 	"net/url"
-	"strings"
 
 	"github.com/tonylea/homelab-platform/poller/internal/apiclient"
 )
 
-const compareFilesLimit = 300
+const (
+	compareFilesLimit = 300
+	tagsPageSize      = 100
+	statusBehind      = "behind"
+)
 
 type Client struct {
 	api apiclient.Client
@@ -19,6 +22,12 @@ type Client struct {
 type Changes struct {
 	Paths     []string
 	Truncated bool
+	Behind    bool
+}
+
+type Tag struct {
+	Name   string
+	Commit string
 }
 
 func New(baseURL, token string, httpClient *http.Client) *Client {
@@ -34,26 +43,40 @@ func New(baseURL, token string, httpClient *http.Client) *Client {
 	}}
 }
 
-func (c *Client) BranchHead(ctx context.Context, owner, repo, branch string) (string, error) {
-	var response struct {
-		Commit struct {
-			SHA string `json:"sha"`
-		} `json:"commit"`
+func (c *Client) Tags(ctx context.Context, owner, repo string) ([]Tag, error) {
+	var all []Tag
+	for page := 1; ; page++ {
+		var response []struct {
+			Name   string `json:"name"`
+			Commit struct {
+				SHA string `json:"sha"`
+			} `json:"commit"`
+		}
+		request := apiclient.Request{
+			Method:   http.MethodGet,
+			Path:     repoPath(owner, repo) + "/tags",
+			RawQuery: fmt.Sprintf("per_page=%d&page=%d", tagsPageSize, page),
+		}
+		if err := c.api.Do(ctx, request, &response); err != nil {
+			return nil, err
+		}
+		for _, row := range response {
+			if row.Commit.SHA == "" {
+				return nil, fmt.Errorf("tag %s has no commit sha", row.Name)
+			}
+			all = append(all, Tag{Name: row.Name, Commit: row.Commit.SHA})
+		}
+		if len(response) < tagsPageSize {
+			return all, nil
+		}
 	}
-	path := repoPath(owner, repo) + "/branches/" + escapeBranch(branch)
-	if err := c.api.Do(ctx, apiclient.Request{Method: http.MethodGet, Path: path}, &response); err != nil {
-		return "", err
-	}
-	if response.Commit.SHA == "" {
-		return "", errors.New("branch head has no commit sha")
-	}
-	return response.Commit.SHA, nil
 }
 
 func (c *Client) ChangesBetween(ctx context.Context, owner, repo, base, head string) (Changes, error) {
 	path := repoPath(owner, repo) + "/compare/" + url.PathEscape(base) + "..." + url.PathEscape(head)
 	var response struct {
-		Files []struct {
+		Status string `json:"status"`
+		Files  []struct {
 			Filename         string `json:"filename"`
 			PreviousFilename string `json:"previous_filename"`
 		} `json:"files"`
@@ -62,7 +85,10 @@ func (c *Client) ChangesBetween(ctx context.Context, owner, repo, base, head str
 	if err := c.api.Do(ctx, request, &response); err != nil {
 		return Changes{}, err
 	}
-	changes := Changes{Truncated: len(response.Files) >= compareFilesLimit}
+	changes := Changes{
+		Truncated: len(response.Files) >= compareFilesLimit,
+		Behind:    response.Status == statusBehind,
+	}
 	for _, file := range response.Files {
 		changes.Paths = append(changes.Paths, file.Filename)
 		if file.PreviousFilename != "" {
@@ -74,12 +100,4 @@ func (c *Client) ChangesBetween(ctx context.Context, owner, repo, base, head str
 
 func repoPath(owner, repo string) string {
 	return "/repos/" + url.PathEscape(owner) + "/" + url.PathEscape(repo)
-}
-
-func escapeBranch(branch string) string {
-	segments := strings.Split(branch, "/")
-	for i, segment := range segments {
-		segments[i] = url.PathEscape(segment)
-	}
-	return strings.Join(segments, "/")
 }

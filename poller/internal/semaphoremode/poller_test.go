@@ -2,6 +2,7 @@ package semaphoremode
 
 import (
 	"net/http"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -32,7 +33,7 @@ func singleAnsibleEnv(t *testing.T) *env {
 	e := newEnv(t)
 	e.addProject(1, "homelab")
 	e.addTemplate(1)
-	e.setHead(repoBranch, headCommit)
+	e.setRelease(repoName, "v2.0.0", headCommit)
 	return e
 }
 
@@ -71,13 +72,13 @@ func TestSkipsTemplateWithoutBranch(t *testing.T) {
 	expectDecision(t, e.run(nil).only(t), "skip", "no branch")
 }
 
-func TestTemplateBranchOverridesRepositoryBranch(t *testing.T) {
+func TestTemplateBranchIsLoggedButDoesNotChooseTheCommit(t *testing.T) {
 	e := newEnv(t)
 	e.addProject(1, "homelab")
 	e.addTemplate(1, withBranch("release"))
-	e.setHead("acme/infra@release", headCommit)
+	e.setRelease(repoName, "v2.0.0", headCommit)
 	entry := e.run(nil).only(t)
-	if entry["branch"] != "release" || entry["head"] != headCommit {
+	if entry["branch"] != "release" || entry["release"] != "v2.0.0" || entry["release_commit"] != headCommit {
 		t.Fatalf("got %v", entry)
 	}
 }
@@ -94,8 +95,9 @@ func TestPlaybookAtRepositoryRootWatchesTheRoot(t *testing.T) {
 	e := newEnv(t)
 	e.addProject(1, "homelab")
 	e.addTemplate(1, withApp("bash", "run.sh"))
-	e.setHead(repoBranch, headCommit)
+	e.setRelease(repoName, "v2.0.0", headCommit)
 	e.setTasks(1, 1, finished(oldCommit)...)
+	e.setCompare(repoName, oldCommit, headCommit, "README.md")
 	entry := e.run(nil).only(t)
 	expectDecision(t, entry, "start", "repository root")
 	if entry["folder"] != "" {
@@ -107,7 +109,7 @@ func TestTerraformFolderIsThePlaybook(t *testing.T) {
 	e := newEnv(t)
 	e.addProject(1, "homelab")
 	e.addTemplate(1, withApp("terraform", "/terraform/network/"))
-	e.setHead(repoBranch, headCommit)
+	e.setRelease(repoName, "v2.0.0", headCommit)
 	e.setTasks(1, 1, finished(headCommit)...)
 	entry := e.run(nil).only(t)
 	if entry["folder"] != "terraform/network" {
@@ -129,10 +131,10 @@ func TestTaskInProgressDoesNothing(t *testing.T) {
 	}
 }
 
-func TestHeadEqualToLastSeenDoesNothing(t *testing.T) {
+func TestReleaseEqualToLastSeenDoesNothing(t *testing.T) {
 	e := singleAnsibleEnv(t)
 	e.setTasks(1, 1, finished(headCommit)...)
-	expectDecision(t, e.run(nil).only(t), "none", "head equals last-seen")
+	expectDecision(t, e.run(nil).only(t), "none", "release equals last-seen")
 	if len(e.compareCalls) != 0 {
 		t.Fatalf("compared %v", e.compareCalls)
 	}
@@ -142,7 +144,7 @@ func TestLastSeenIsTheNewestTaskThatHasACommit(t *testing.T) {
 	e := singleAnsibleEnv(t)
 	e.setTasks(1, 1, task{ID: 9, Status: "error"}, task{ID: 8, Status: "success", CommitHash: headCommit})
 	entry := e.run(nil).only(t)
-	expectDecision(t, entry, "none", "head equals last-seen")
+	expectDecision(t, entry, "none", "release equals last-seen")
 	if entry["last_seen"] != headCommit {
 		t.Fatalf("got %v", entry)
 	}
@@ -159,7 +161,7 @@ func TestNoLastSeenStartsATask(t *testing.T) {
 	message, _ := created.body["message"].(string)
 	if created.projectID != 1 || created.contentType != "application/json" ||
 		created.body["template_id"] != float64(1) || created.body["commit_hash"] != headCommit ||
-		!strings.Contains(message, "repo-poller") || !strings.Contains(message, headCommit[:7]) ||
+		message != "repo-poller: release v2.0.0, commit "+headCommit[:7] ||
 		len(created.body) != 3 {
 		t.Fatalf("got %+v", created)
 	}
@@ -211,7 +213,7 @@ func TestTerraformTemplateThatAutoApprovesIsSkippedUnlessListed(t *testing.T) {
 		e := newEnv(t)
 		e.addProject(1, "homelab")
 		e.addTemplate(1, withApp("terraform", "terraform/network"), withParams(map[string]any{"auto_approve": true}))
-		e.setHead(repoBranch, headCommit)
+		e.setRelease(repoName, "v2.0.0", headCommit)
 		return e
 	}
 
@@ -243,7 +245,7 @@ func TestTerraformTemplateWithoutAutoApproveStarts(t *testing.T) {
 			e := newEnv(t)
 			e.addProject(1, "homelab")
 			e.addTemplate(1, withApp("tofu", "terraform/network"), withParams(params))
-			e.setHead(repoBranch, headCommit)
+			e.setRelease(repoName, "v2.0.0", headCommit)
 			expectDecision(t, e.run(nil).only(t), "start", "no last-seen")
 		})
 	}
@@ -253,7 +255,7 @@ func TestTerraformTemplateWithUnreadableParamsCountsAsAutoApplying(t *testing.T)
 	e := newEnv(t)
 	e.addProject(1, "homelab")
 	e.addTemplate(1, withApp("terragrunt", "terraform/network"), withParams(map[string]any{"auto_approve": "yes"}))
-	e.setHead(repoBranch, headCommit)
+	e.setRelease(repoName, "v2.0.0", headCommit)
 	expectDecision(t, e.run(nil).only(t), "skip", "parse task_params")
 	if len(e.created) != 0 {
 		t.Fatalf("created %v", e.created)
@@ -264,7 +266,7 @@ func TestAnsibleTemplateRunsWithoutAnApprovalGuard(t *testing.T) {
 	e := newEnv(t)
 	e.addProject(1, "homelab")
 	e.addTemplate(1, withParams(map[string]any{"auto_approve": true}))
-	e.setHead(repoBranch, headCommit)
+	e.setRelease(repoName, "v2.0.0", headCommit)
 	expectDecision(t, e.run(nil).only(t), "start", "no last-seen")
 }
 
@@ -312,7 +314,7 @@ func TestOneTemplateErroringDoesNotStopTheOthers(t *testing.T) {
 	e.addTemplate(1)
 	e.addTemplate(1)
 	e.addTemplate(1)
-	e.setHead(repoBranch, headCommit)
+	e.setRelease(repoName, "v2.0.0", headCommit)
 	e.tasksCode["1/1"] = http.StatusInternalServerError
 	e.createCode[2] = http.StatusInternalServerError
 	got := e.run(nil)
@@ -324,28 +326,128 @@ func TestOneTemplateErroringDoesNotStopTheOthers(t *testing.T) {
 	}
 }
 
-func TestBranchHeadFailureIsPerTemplateError(t *testing.T) {
+func TestTagLookupFailureIsPerTemplateError(t *testing.T) {
 	e := newEnv(t)
 	e.addProject(1, "homelab")
 	e.addTemplate(1)
+	e.tagStatus[repoName] = http.StatusInternalServerError
 	got := e.run(nil)
-	expectDecision(t, got.only(t), "error", "look up branch head")
+	expectDecision(t, got.only(t), "error", "look up newest release: ")
 	if got.code != 0 {
 		t.Fatalf("code %d", got.code)
 	}
 }
 
-func TestBranchHeadIsLookedUpOncePerRepositoryAndBranch(t *testing.T) {
+func TestTagLookupFailureLeavesOtherRepositoriesAlone(t *testing.T) {
+	e := newEnv(t)
+	e.addProject(1, "homelab")
+	e.addProject(2, "other")
+	e.repositories[2][0].GitURL = "https://github.com/acme/broken.git"
+	e.addTemplate(1)
+	e.addTemplate(2)
+	e.setRelease(repoName, "v2.0.0", headCommit)
+	e.tagStatus["acme/broken"] = http.StatusInternalServerError
+	got := e.run(nil)
+	expectDecision(t, got.decisionFor(t, "template-1"), "start", "no last-seen")
+	if len(got.decisions()) != 2 || len(e.created) != 1 || got.code != 0 {
+		t.Fatalf("got %v created %v", got.logs, e.created)
+	}
+}
+
+func TestTagsAreLookedUpOncePerRepository(t *testing.T) {
 	e := newEnv(t)
 	e.addProject(1, "homelab")
 	e.addProject(2, "other")
 	e.addTemplate(1)
-	e.addTemplate(1)
+	e.addTemplate(1, withBranch("develop"))
 	e.addTemplate(2)
-	e.setHead(repoBranch, headCommit)
+	e.setRelease(repoName, "v2.0.0", headCommit)
 	e.run(nil)
-	if e.headCalls[repoBranch] != 1 {
-		t.Fatalf("calls %v", e.headCalls)
+	if e.tagCalls[repoName] != 1 {
+		t.Fatalf("calls %v", e.tagCalls)
+	}
+}
+
+func TestNewestReleaseIsChosenByVersionNotListOrder(t *testing.T) {
+	e := singleAnsibleEnv(t)
+	e.setTags(repoName, tagAt("v1.10.0", headCommit), tagAt("v1.9.0", oldCommit))
+	entry := e.run(nil).only(t)
+	if entry["release"] != "v1.10.0" || entry["release_commit"] != headCommit {
+		t.Fatalf("got %v", entry)
+	}
+}
+
+func TestRepositoryWithOnlyZeroVersionsIsSkipped(t *testing.T) {
+	e := singleAnsibleEnv(t)
+	e.setTags(repoName, tagAt("v0.9.0", oldCommit), tagAt("v0.1.0", headCommit))
+	got := e.run(nil)
+	expectDecision(t, got.only(t), "skip", "repository has no release at or above 1.0.0")
+	if got.code != 0 || len(e.created) != 0 {
+		t.Fatalf("code=%d created %v", got.code, e.created)
+	}
+}
+
+func TestRepositoryWithoutTagsIsSkipped(t *testing.T) {
+	e := singleAnsibleEnv(t)
+	e.setTags(repoName)
+	expectDecision(t, e.run(nil).only(t), "skip", "repository has no release at or above 1.0.0")
+}
+
+func TestMalformedTagsAndPrereleasesAreIgnored(t *testing.T) {
+	e := singleAnsibleEnv(t)
+	e.setTags(repoName, tagAt("latest", oldCommit), tagAt("v3.0.0-rc.1", oldCommit), tagAt("v2.1.0", headCommit))
+	entry := e.run(nil).only(t)
+	if entry["release"] != "v2.1.0" || entry["release_commit"] != headCommit {
+		t.Fatalf("got %v", entry)
+	}
+}
+
+func fillerTags(count int) []tagEntry {
+	tags := make([]tagEntry, count)
+	for i := range tags {
+		tags[i] = tagAt("v1.0."+strconv.Itoa(i), oldCommit)
+	}
+	return tags
+}
+
+func TestNewestTagOnTheSecondPageIsFound(t *testing.T) {
+	e := singleAnsibleEnv(t)
+	e.setTags(repoName, append(fillerTags(120), tagAt("v9.0.0", headCommit))...)
+	entry := e.run(nil).only(t)
+	if entry["release"] != "v9.0.0" || entry["release_commit"] != headCommit || e.tagCalls[repoName] != 2 {
+		t.Fatalf("got %v calls %v", entry, e.tagCalls)
+	}
+}
+
+func TestExactlyOnePageOfTagsAsksForTheNextPageOnce(t *testing.T) {
+	e := singleAnsibleEnv(t)
+	e.setTags(repoName, append(fillerTags(99), tagAt("v5.0.0", headCommit))...)
+	entry := e.run(nil).only(t)
+	if entry["release"] != "v5.0.0" || e.tagCalls[repoName] != 2 {
+		t.Fatalf("got %v calls %v", entry, e.tagCalls)
+	}
+}
+
+func TestReleaseBehindLastSeenNeverStartsATask(t *testing.T) {
+	for name, playbook := range map[string]string{"folder": "ansible/playbooks/cluster.yml", "root": "run.sh"} {
+		t.Run(name, func(t *testing.T) {
+			e := newEnv(t)
+			e.addProject(1, "homelab")
+			e.addTemplate(1, withApp("bash", playbook))
+			e.setRelease(repoName, "v1.0.0", oldCommit)
+			e.setTasks(1, 1, finished(headCommit)...)
+			e.setBehind(repoName, headCommit, oldCommit)
+			for run := range 2 {
+				got := e.run(nil)
+				if got.code != 0 {
+					t.Fatalf("run %d: code %d", run, got.code)
+				}
+				expectDecision(t, got.only(t), "none", "last-seen commit is newer than the release")
+			}
+			if len(e.created) != 0 {
+				t.Fatalf("created %v", e.created)
+			}
+		})
 	}
 }
 
@@ -355,7 +457,7 @@ func TestEveryProjectIsPolled(t *testing.T) {
 	e.addProject(2, "other")
 	e.addTemplate(1)
 	e.addTemplate(2)
-	e.setHead(repoBranch, headCommit)
+	e.setRelease(repoName, "v2.0.0", headCommit)
 	got := e.run(nil)
 	if len(got.decisions()) != 2 || len(e.created) != 2 {
 		t.Fatalf("got %v created %v", got.logs, e.created)
@@ -404,5 +506,14 @@ func TestInvalidDryRunIsRejected(t *testing.T) {
 	})
 	if err == nil || !strings.Contains(err.Error(), "DRY_RUN") {
 		t.Fatalf("got %v", err)
+	}
+}
+
+func TestTaskIsCreatedAtTheReleaseCommit(t *testing.T) {
+	e := singleAnsibleEnv(t)
+	e.setTags(repoName, tagAt("v1.0.0", oldCommit), tagAt("v1.1.0", headCommit))
+	e.run(nil)
+	if len(e.created) != 1 || e.created[0].body["commit_hash"] != headCommit {
+		t.Fatalf("created %v", e.created)
 	}
 }
