@@ -1,6 +1,6 @@
 {
   "name": "homelab-platform",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "The homelab platform: cluster services, Terraform workspaces and Ansible playbooks",
   "private": true,
   "repository": {

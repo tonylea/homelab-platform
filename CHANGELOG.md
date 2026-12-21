@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.7.0](https://github.com/tonylea/homelab-platform/compare/v2.6.0...v2.7.0) (2026-12-21)
+
+### Features
+
+* **github:** create the gtd-mcp repository ([3565db5](https://github.com/tonylea/homelab-platform/commit/3565db52e3f00eba9d43dc70f05401fbef038e5f))
+* **github:** give gtd-mcp the standard repository settings ([b99b4fd](https://github.com/tonylea/homelab-platform/commit/b99b4fd3f408b7cf8fe0ff7e0c8211b0222d35cc))
+* **github:** make the gtd-mcp repository public ([bf32dc2](https://github.com/tonylea/homelab-platform/commit/bf32dc24b75c33d03d3a023c3ec307941053d101))
+* **github:** protect main on the gtd-mcp repository ([720cecc](https://github.com/tonylea/homelab-platform/commit/720cecca5889fe8b35a807d86ed5a6e55750d47f))
+
 ## [2.6.0](https://github.com/tonylea/homelab-platform/compare/v2.5.0...v2.6.0) (2026-12-16)
 
 ### Features
