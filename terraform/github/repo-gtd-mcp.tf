@@ -13,3 +13,27 @@ resource "github_repository_vulnerability_alerts" "gtd_mcp" {
   repository = github_repository.gtd_mcp.name
   enabled    = true
 }
+
+resource "github_repository_ruleset" "gtd_mcp_main" {
+  name        = "main"
+  repository  = github_repository.gtd_mcp.name
+  target      = "branch"
+  enforcement = "active"
+
+  conditions {
+    ref_name {
+      include = ["refs/heads/main"]
+      exclude = []
+    }
+  }
+
+  rules {
+    deletion         = true
+    non_fast_forward = true
+
+    pull_request {
+      required_approving_review_count = 0
+      allowed_merge_methods           = ["merge", "rebase"]
+    }
+  }
+}
