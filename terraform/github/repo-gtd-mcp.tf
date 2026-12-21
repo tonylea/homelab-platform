@@ -1,7 +1,7 @@
 resource "github_repository" "gtd_mcp" {
   name        = "gtd-mcp"
   description = "MCP server for running Getting Things Done from Claude, starting with OmniFocus"
-  visibility  = "private"
+  visibility  = "public"
 
   allow_squash_merge     = false
   allow_merge_commit     = true
