@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.8.0](https://github.com/tonylea/homelab-platform/compare/v2.7.0...v2.8.0) (2026-12-23)
+
+### Features
+
+* **unifi:** allow ESPHome in k3s to reach ESP32 devices on the IoT VLAN ([ffbb4f6](https://github.com/tonylea/homelab-platform/commit/ffbb4f68e9cb28aaec87b93890e23817fbde1d41))
+
 ## [2.7.0](https://github.com/tonylea/homelab-platform/compare/v2.6.0...v2.7.0) (2026-12-21)
 
 ### Features
