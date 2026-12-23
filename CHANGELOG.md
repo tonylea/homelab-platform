@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.9.0](https://github.com/tonylea/homelab-platform/compare/v2.8.0...v2.9.0) (2026-12-23)
+
+### Features
+
+* **unifi:** allow k3s to ping the IoT VLAN ([d4ccbea](https://github.com/tonylea/homelab-platform/commit/d4ccbea98ca871d97a0d6a7b351bd125eadf09a0))
+
 ## [2.8.0](https://github.com/tonylea/homelab-platform/compare/v2.7.0...v2.8.0) (2026-12-23)
 
 ### Features
