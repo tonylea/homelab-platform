@@ -20,6 +20,23 @@ resource "github_repository_vulnerability_alerts" "homebrew_tap" {
   enabled    = true
 }
 
+resource "tls_private_key" "homebrew_tap_release" {
+  algorithm = "ED25519"
+}
+
+resource "github_repository_deploy_key" "homebrew_tap_release" {
+  repository = github_repository.homebrew_tap.name
+  title      = "release"
+  key        = tls_private_key.homebrew_tap_release.public_key_openssh
+  read_only  = false
+}
+
+resource "github_actions_secret" "homebrew_tap_release_key" {
+  repository  = github_repository.homebrew_tap.name
+  secret_name = "RELEASE_DEPLOY_KEY"
+  value       = tls_private_key.homebrew_tap_release.private_key_openssh
+}
+
 resource "tls_private_key" "formula_release" {
   algorithm = "ED25519"
 }
