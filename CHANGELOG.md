@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.10.0](https://github.com/tonylea/homelab-platform/compare/v2.9.0...v2.10.0) (2026-12-24)
+
+### Features
+
+* **github:** create the homebrew-tap repository for installing gtd-mcp ([fd76da4](https://github.com/tonylea/homelab-platform/commit/fd76da423a1ec626dbaf56371d9db0b17740c55d))
+
 ## [2.9.0](https://github.com/tonylea/homelab-platform/compare/v2.8.0...v2.9.0) (2026-12-23)
 
 ### Features
