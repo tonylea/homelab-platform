@@ -1,6 +1,6 @@
 resource "github_repository" "homebrew_tap" {
   name        = "homebrew-tap"
-  description = "Homebrew formulae for installing and updating this account's command-line tools, starting with gtd-mcp"
+  description = "Homebrew formulae for installing and updating this account's command-line tools"
   visibility  = "public"
 
   auto_init = true
