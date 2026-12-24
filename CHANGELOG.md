@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.12.0](https://github.com/tonylea/homelab-platform/compare/v2.11.0...v2.12.0) (2026-12-24)
+
+### Features
+
+* **github:** give homebrew-tap a release key so it can version itself ([6c63db3](https://github.com/tonylea/homelab-platform/commit/6c63db38e9e4a6cade9c5951922b0f973e788269))
+
 ## [2.11.0](https://github.com/tonylea/homelab-platform/compare/v2.10.0...v2.11.0) (2026-12-24)
 
 ### Features
