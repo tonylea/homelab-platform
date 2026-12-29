@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.13.0](https://github.com/tonylea/homelab-platform/compare/v2.12.0...v2.13.0) (2026-12-29)
+
+### Features
+
+* **ansible:** make a downloads folder for Whisparr ([621ad3b](https://github.com/tonylea/homelab-platform/commit/621ad3ba392b40c01d1dbb8cf573b7499e9b6ae4))
+
 ## [2.12.0](https://github.com/tonylea/homelab-platform/compare/v2.11.0...v2.12.0) (2026-12-24)
 
 ### Features
