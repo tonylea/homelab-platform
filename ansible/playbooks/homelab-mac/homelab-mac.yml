@@ -53,6 +53,7 @@
       - "{{ nfs_exports_media1 }}/Video/tv-shows/library"
       - "{{ nfs_exports_media2 }}/Video/movies/downloads"
       - "{{ nfs_exports_media2 }}/Video/movies/library"
+      - "{{ nfs_exports_media2 }}/Video/other/downloads"
       - "{{ nfs_exports_media2 }}/Video/youtube/downloads"
       - "{{ nfs_exports_media2 }}/Video/youtube/library"
       - "{{ nfs_exports_crucial }}/music/downloads"
