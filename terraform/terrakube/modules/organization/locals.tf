@@ -9,7 +9,7 @@ locals {
 
   ssh_key_name = "homelab-platform"
 
-  repository        = "git@github.com:tonylea/homelab-platform.git"
+  repository_owner  = "tonylea"
   branch            = "main"
   terraform_version = "1.11.3"
 
@@ -20,6 +20,11 @@ locals {
   terrakube_endpoint                   = "http://terrakube-api-service.terrakube:8080"
   terrakube_endpoint_description       = "Terrakube API the terrakube provider talks to"
   terrakube_token_description          = "Terrakube API token the terrakube provider authenticates with"
+
+  ssh_ids_by_repository_name = merge(
+    { (local.ssh_key_name) = terrakube_ssh.homelab_platform.id },
+    { for repo, key in terrakube_ssh.category_repo : repo => key.id },
+  )
 
   template_steps = yamldecode(local.template_content).flow
   template_steps_of_type = {

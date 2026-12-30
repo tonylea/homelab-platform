@@ -26,5 +26,17 @@ locals {
     github = {
       service_account = "hcp-workspace-github-rw"
     }
+    homelab-media = {
+      service_account = "hcp-workspace-unifi-ro"
+      repository_name = "homelab-media"
+      folder          = "/terraform"
+    }
+  }
+
+  workspace_sources = {
+    for name, workspace in local.workspaces : name => {
+      repository_name = try(workspace.repository_name, "homelab-platform")
+      folder          = try(workspace.folder, "/terraform/${name}")
+    }
   }
 }

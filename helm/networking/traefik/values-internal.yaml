@@ -19,6 +19,47 @@ traefik:
       enabled: false
     kubernetesIngress:
       enabled: false
+    file:
+      enabled: true
+      content:
+        http:
+          routers:
+            unifi-gateway:
+              rule: ""
+              entryPoints: [websecure]
+              tls: {}
+              service: unifi-gateway
+          services:
+            unifi-gateway:
+              loadBalancer:
+                serversTransport: unifi-gateway
+                servers:
+                  - url: ""
+          serversTransports:
+            unifi-gateway:
+              serverName: unifi.local
+              rootCAs:
+                - |
+                  -----BEGIN CERTIFICATE-----
+                  MIIDNTCCAh2gAwIBAgIJVw7fn+azn7vlMA0GCSqGSIb3DQEBCwUAMBYxFDASBgNV
+                  BAMTC3VuaWZpLmxvY2FsMB4XDTI2MDEyNDA5MjQwOVoXDTI4MDQyODA5MjQwOVow
+                  FjEUMBIGA1UEAxMLdW5pZmkubG9jYWwwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAw
+                  ggEKAoIBAQDAvIoFEM1vmDgiq0JNuNeR2RBieIBjw0w2f1m4dBo3q+0aru4wlQxu
+                  MGcdGuZQKI/aR7F58dJvxDZim8j4XW+2Aru+JpFsGlId5t1UVaHAXBKl7sW7iXly
+                  6YEDpXQ69wwMSD9GmUxbDV8+Rjlb2/tzfdFIUf6lMMd2FhPcDbZubaAOqUzAcUIk
+                  GShOIgsDGlV8ovh2ElDcOBSv6KqIvuGCSyyp8DybsGzi/u8EJmZF5LLKr935iqEp
+                  5B+8OOraIXPYfD2fhRbDhYpHGcYUCrdO1m5bG1Ur2ggFoshqh4D34A6iXP/P35+s
+                  ev4HQCLnx3fZiRpWGJqg+pZYc5unKntfAgMBAAGjgYUwgYIwCwYDVR0PBAQDAgL0
+                  MDEGA1UdJQQqMCgGCCsGAQUFBwMBBggrBgEFBQcDAgYIKwYBBQUHAwMGCCsGAQUF
+                  BwMIMEAGA1UdEQQ5MDeCC3VuaWZpLmxvY2Fsgglsb2NhbGhvc3SCBVs6OjFdhwR/
+                  AAABhxD+gAAAAAAAAAAAAAAAAAABMA0GCSqGSIb3DQEBCwUAA4IBAQBvvulRx4MB
+                  iSq7O+s/rsb0y4Y7X0/QKvmeIfWrORj1zrbSRNlI/+krIwr38B1IiWs1JyaA8zkM
+                  i3QKHRE2kWnMgLb5ikahA92f5SHy3CrYtFTTwsRZACtxWK3lnRUBBlVKc2OJmS2K
+                  HgyTcttSRrmHCWlKUHEXYUv9LaHKSbo+/FBI3jxjipkRe3dzZBJPXXLgU/7GH3uk
+                  NIOsc65+089vTQfFbkR9/uL0zeW3xrMuCSCbpgCR+Nma8m6Ff/k8wpgTUrrzHlkr
+                  3TaB1w6Q3TmdkkWtgREtDqKLLwNU3mwYHAvN3yZhJ/C3bZSWCxaynxBfDVNOWbEg
+                  +ZbXiE401fQc
+                  -----END CERTIFICATE-----
 
   ingressClass:
     enabled: false

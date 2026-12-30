@@ -13,6 +13,12 @@ clusterValues:
   - value: traefik.gateway.annotations.external-dns\.kubernetes\.io/target
     from: baseDomain
     format: 'traefik.internal.%s'
+  - value: traefik.providers.file.content.http.routers.unifi-gateway.rule
+    from: baseDomain
+    format: Host(`unifi.internal.%s`)
+  - value: traefik.providers.file.content.http.services.unifi-gateway.loadBalancer.servers[0].url
+    from: unifi.gateway
+    format: https://%s
 syncOptions:
   - CreateNamespace=true
   - SkipDryRunOnMissingResource=true

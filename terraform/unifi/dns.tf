@@ -13,6 +13,7 @@ locals {
     zigbee2mqtt    = "zigbee2mqtt.${local.internal_zone}"
     iot            = "iot.${local.internal_zone}"
     printer        = "printer.${local.internal_zone}"
+    unifi          = "unifi.${local.internal_zone}"
     ucg            = "ucg.internal.${local.infra_domain}"
   }
 }
@@ -93,6 +94,12 @@ resource "unifi_dns_record" "printer" {
   name        = local.dns_record_names["printer"]
   record_type = "CNAME"
   value       = unifi_dns_record.iot.name
+}
+
+resource "unifi_dns_record" "unifi" {
+  name        = local.dns_record_names["unifi"]
+  record_type = "CNAME"
+  value       = unifi_dns_record.traefik.name
 }
 
 resource "unifi_dns_record" "ucg" {

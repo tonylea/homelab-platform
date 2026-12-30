@@ -1,9 +1,12 @@
-variable "workspace_names" {
-  description = "Names of the workspaces to create, each running the folder /terraform/<name> of the repository"
-  type        = set(string)
+variable "workspaces" {
+  description = "Workspaces to create, by name, each running one folder of its repository"
+  type = map(object({
+    repository_name = string
+    folder          = string
+  }))
 
   validation {
-    condition     = contains(var.workspace_names, "terrakube")
+    condition     = contains(keys(var.workspaces), "terrakube")
     error_message = "the terrakube workspace must be among the workspaces, since it runs this module"
   }
 }
