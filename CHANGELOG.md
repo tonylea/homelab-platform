@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.14.0](https://github.com/tonylea/homelab-platform/compare/v2.13.0...v2.14.0) (2026-12-30)
+
+### Features
+
+* **github:** create the media and home automation category repositories ([03a1163](https://github.com/tonylea/homelab-platform/commit/03a1163a812d2485b3df25842604fca0f2ba045e))
+* **github:** describe what each category repository runs ([da7fde1](https://github.com/tonylea/homelab-platform/commit/da7fde1f235ca374a89b5ad9fdbb11407f00a5bd))
+* **github:** say the home automation repository holds Ansible ([2c9f6f4](https://github.com/tonylea/homelab-platform/commit/2c9f6f4c319489a3e6f7b3b5227492eee068cf2b))
+
 ## [2.13.0](https://github.com/tonylea/homelab-platform/compare/v2.12.0...v2.13.0) (2026-12-29)
 
 ### Features
