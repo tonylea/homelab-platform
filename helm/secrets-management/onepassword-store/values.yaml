@@ -36,3 +36,4 @@ clusterValueFields:
   - hosts-mac-mini
   - unifi-gateway
   - terrakube-organization-id
+  - vpn-provider
