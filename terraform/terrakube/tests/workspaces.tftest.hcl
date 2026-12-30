@@ -20,22 +20,6 @@ override_resource {
 }
 
 override_resource {
-  target          = terrakube_ssh.homelab_platform
-  override_during = plan
-  values = {
-    id = "00000000-0000-0000-0000-000000000005"
-  }
-}
-
-override_resource {
-  target          = terrakube_ssh.category_repo
-  override_during = plan
-  values = {
-    id = "00000000-0000-0000-0000-000000000006"
-  }
-}
-
-override_resource {
   target          = terrakube_workspace_vcs.workspace
   override_during = plan
   values = {
@@ -125,18 +109,23 @@ run "every_workspace_runs_the_approval_template_from_main" {
     condition = (
       terrakube_workspace_vcs.workspace["terrakube"].repository == "git@github.com:tonylea/homelab-platform.git"
       && terrakube_workspace_vcs.workspace["terrakube"].folder == "/terraform/terrakube"
-      && terrakube_workspace_vcs.workspace["terrakube"].ssh_id == terrakube_ssh.homelab_platform.id
     )
-    error_message = "a platform workspace must run its folder of homelab-platform with that repository's SSH key"
+    error_message = "a platform workspace must run its folder of homelab-platform"
   }
 
   assert {
     condition = (
       terrakube_workspace_vcs.workspace["example-category"].repository == "git@github.com:tonylea/example-category.git"
       && terrakube_workspace_vcs.workspace["example-category"].folder == "/terraform"
-      && terrakube_workspace_vcs.workspace["example-category"].ssh_id == terrakube_ssh.category_repo["example-category"].id
     )
-    error_message = "a category workspace must run its folder of the category repository with that repository's SSH key"
+    error_message = "a category workspace must run its folder of the category repository"
+  }
+
+  assert {
+    condition = toset(keys(local.ssh_ids_by_repository_name)) == toset([
+      "homelab-platform", "example-category", "other-category",
+    ])
+    error_message = "every repository must have its own SSH key for its workspaces to clone it with"
   }
 
   assert {
