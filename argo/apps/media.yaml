@@ -3,32 +3,18 @@ kind: ApplicationSet
 metadata:
   name: media
   namespace: argocd
+  labels:
+    homelab/applicationset-template: "true"
 spec:
-  syncPolicy:
-    preserveResourcesOnDeletion: true
-    applicationsSync: create-update
-  goTemplate: true
-  goTemplateOptions:
-    - missingkey=error
   generators:
-    - git:
-        repoURL: git@github.com:tonylea/homelab.git
-        revision: main
-        directories:
-          - path: argo/apps/media
-  template:
-    metadata:
-      name: "{{ .path.basename }}"
-    spec:
-      project: default
-      source:
-        repoURL: git@github.com:tonylea/homelab.git
-        targetRevision: main
-        path: "{{ .path.path }}"
-      destination:
-        server: https://kubernetes.default.svc
-        namespace: argocd
-      syncPolicy:
-        automated:
-          prune: false
-          selfHeal: false
+    - matrix:
+        generators:
+          - clusters:
+              selector:
+                matchLabels:
+                  argocd.argoproj.io/secret-type: cluster
+          - git:
+              repoURL: git@github.com:tonylea/homelab.git
+              revision: main
+              files:
+                - path: helm/media/*/argo/*.yaml
