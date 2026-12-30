@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.15.0](https://github.com/tonylea/homelab-platform/compare/v2.14.0...v2.15.0) (2026-12-30)
+
+### Features
+
+* **argo-cd:** read the media and home automation category repositories ([f907012](https://github.com/tonylea/homelab-platform/commit/f907012e9f983b8c7c531f258462acbd08c7b6bc))
+* **terrakube:** add an SSH key for each category repository ([58b1378](https://github.com/tonylea/homelab-platform/commit/58b1378a4d4f7c1b97a25fce12207456e9030d5c))
+
+### Documentation
+
+* explain how to rotate the category repository deploy keys ([6ed549f](https://github.com/tonylea/homelab-platform/commit/6ed549fbc3081598d39c80f5c491f12312174d6d))
+* remove the Terrakube runbook ([fc4c760](https://github.com/tonylea/homelab-platform/commit/fc4c7605cee9b80452bf27bdfcfe88775cac1818))
+
 ## [2.14.0](https://github.com/tonylea/homelab-platform/compare/v2.13.0...v2.14.0) (2026-12-30)
 
 ### Features
