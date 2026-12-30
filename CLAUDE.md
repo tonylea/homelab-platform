@@ -9,11 +9,12 @@ This repo holds the shared services of a home Kubernetes cluster (networking, st
 - `argo/root.yaml` and `argo/apps/<group>.yaml`: the root Application, and one ApplicationSet per group, which generates an Argo app from every settings file in that group. `argo/apps/applicationset-template.yaml` is the shared template they are built from.
 - `terraform/<name>`: one root module per folder.
 - `ansible/playbooks`: the plays that build the nodes.
+- `poller/`: the Go program that starts Terrakube plans and Semaphore runs when a release changes their folder. Its image is built only by a release that changes this code, and is tagged with that release's number.
 
 ## Rules
 
 - **Everything goes in by pull request, which the user merges.** Open one pull request for everything that can merge together.
-- **A chart change takes effect through a release.** Argo follows the newest release tag, and a merge cuts a release only when it holds a `feat`, `fix`, `perf` or `revert` commit.
+- **A change takes effect through a release.** Argo, and the poller that starts Terraform plans and Ansible plays, follow the newest release tag. A merge cuts a release only when it holds a `feat`, `fix`, `perf` or `revert` commit.
 - **Code over UI.** Anything that can be done by code is done by code. Where a step can only be done by hand, give the user exact instructions or a paste-ready command with every known value filled in, and wait.
 - **Domains and cluster details never appear in the repo**: neither of the homelab's two domains in any form, dashes for dots included, nor the cluster's IP addresses, host names, NFS exports, or StorageClass, Gateway and Multus network names. They are kept in 1Password. Charts get them as `global` Helm values, which `argo/apps/applicationset-template.yaml` builds and a settings file's `clusterValues` maps onto chart values. Terraform reads them from the `cluster-values` 1Password item. CI fails on a domain or a private IP address; tests use `example.invalid` and 192.0.2.0/24.
 - **Never run `op` and never read 1Password.** Write the `op` command for the user to run, and ask the user what an item holds.
@@ -26,6 +27,7 @@ This repo holds the shared services of a home Kubernetes cluster (networking, st
 - **One chart per function.** Each chart here wraps one of three things: the project's own chart, where it is official or widely used and does what is needed; a `helm-chart-<name>` repo created by `terraform/github`, where the project publishes none; or, for a few manifests with no image of their own, templates in the chart folder.
 - **Each Terraform root module reads 1Password with its own service account**, passed in as `op_service_account_token`. Tokens are never shared between modules.
 - **A resource that already exists is imported, never recreated**, unless the user agrees to a replacement.
+- **New names follow `docs/naming-convention.md`.** Read it before naming a Terraform file, a Terraform label or anything in UniFi.
 - **Terraform tests assert on what the code declares.** Mocks stand in only for the provider's API.
 - **A Trivy finding is fixed, not ignored, unless the user accepts the risk.** An accepted finding is ignored inline on the one resource it concerns, as `#trivy:ignore:<ID>`, under a comment giving the date it was accepted and the reason. It is never ignored repo-wide.
 - **Metrics from every app**, through a `ServiceMonitor` or `PodMonitor`. Where an app exposes none, raise it with the user.
