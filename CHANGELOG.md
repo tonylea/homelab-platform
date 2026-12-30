@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.20.0](https://github.com/tonylea/homelab-platform/compare/v2.19.0...v2.20.0) (2026-12-30)
+
+### Features
+
+* **argo:** pass the VPN provider to the apps as a global value ([ad9b0aa](https://github.com/tonylea/homelab-platform/commit/ad9b0aad2c854f1a2f5425d3fc42c29b7f7114b7))
+
 ## [2.19.0](https://github.com/tonylea/homelab-platform/compare/v2.18.0...v2.19.0) (2026-12-30)
 
 ### Features
