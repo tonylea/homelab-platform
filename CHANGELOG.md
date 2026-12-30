@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.17.0](https://github.com/tonylea/homelab-platform/compare/v2.16.0...v2.17.0) (2026-12-30)
+
+### Features
+
+* **gitops:** start plans and plays from releases, not from merges ([86f47c0](https://github.com/tonylea/homelab-platform/commit/86f47c0fde61e36422949ac8aad8e87c90bd03e3))
+
 ## [2.16.0](https://github.com/tonylea/homelab-platform/compare/v2.15.0...v2.16.0) (2026-12-30)
 
 ### Features
