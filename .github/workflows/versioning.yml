@@ -22,3 +22,13 @@ jobs:
       release-as: ${{ inputs.release-as }}
     secrets:
       release-deploy-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+
+  poller-image:
+    needs: [release]
+    if: needs.release.outputs.version != ''
+    uses: ./.github/workflows/poller.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      release: ${{ needs.release.outputs.version }}
