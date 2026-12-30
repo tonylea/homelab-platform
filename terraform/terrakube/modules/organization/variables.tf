@@ -22,6 +22,18 @@ variable "ssh_private_key" {
   ephemeral   = true
 }
 
+variable "category_repo_names" {
+  description = "Names of the category repositories, each of which Terrakube clones with its own SSH key"
+  type        = set(string)
+}
+
+variable "category_repo_ssh_private_keys" {
+  description = "OpenSSH private key Terrakube clones each category repository with, by repository name"
+  type        = map(string)
+  sensitive   = true
+  ephemeral   = true
+}
+
 variable "terrakube_token" {
   description = "Terrakube API token the terrakube workspace's provider authenticates with"
   type        = string
