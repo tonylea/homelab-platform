@@ -26,10 +26,10 @@ locals {
     github = {
       service_account = "hcp-workspace-github-rw"
     }
-    homelab-media-unifi = {
+    homelab-media = {
       service_account = "hcp-workspace-unifi-ro"
       repository_name = "homelab-media"
-      folder_name     = "unifi"
+      folder_name     = "media"
     }
   }
 
