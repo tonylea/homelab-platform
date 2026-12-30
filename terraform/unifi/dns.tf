@@ -60,14 +60,14 @@ resource "unifi_dns_record" "syslog" {
 
 resource "unifi_dns_record" "nfs" {
   name        = local.dns_record_names["nfs"]
-  record_type = "A"
-  value       = local.cluster_values["nfs-server"]
+  record_type = "CNAME"
+  value       = local.cluster_values["hosts-mac-mini-name"]
 }
 
 resource "unifi_dns_record" "plex2" {
   name        = local.dns_record_names["plex2"]
-  record_type = "A"
-  value       = local.cluster_values["hosts-mac-mini"]
+  record_type = "CNAME"
+  value       = local.cluster_values["hosts-mac-mini-name"]
 }
 
 resource "unifi_dns_record" "plex" {
