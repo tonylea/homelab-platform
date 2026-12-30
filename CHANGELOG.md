@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.23.0](https://github.com/tonylea/homelab-platform/compare/v2.22.0...v2.23.0) (2026-12-30)
+
+### Features
+
+* **unifi:** let external-dns take ownership of the media DNS records ([988ce11](https://github.com/tonylea/homelab-platform/commit/988ce111b23af77964862f973752c33ae7387e1a))
+
 ## [2.22.0](https://github.com/tonylea/homelab-platform/compare/v2.21.0...v2.22.0) (2026-12-30)
 
 ### Features
