@@ -14,7 +14,7 @@ spec:
                 matchLabels:
                   argocd.argoproj.io/secret-type: cluster
           - git:
-              repoURL: git@github.com:tonylea/homelab.git
-              revision: main
+              repoURL: git@github.com:tonylea/homelab-media.git
+              revision: ">=1.0.0"
               files:
-                - path: helm/media/*/argo/*.yaml
+                - path: helm/*/argo/*.yaml
