@@ -23,9 +23,36 @@ jobs:
     secrets:
       release-deploy-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
-  poller-image:
+  poller-changes:
     needs: [release]
     if: needs.release.outputs.version != ''
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      found: ${{ steps.compare.outputs.found }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: refs/tags/${{ needs.release.outputs.version }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare the poller's code with the previous release
+        id: compare
+        env:
+          RELEASE: ${{ needs.release.outputs.version }}
+        run: |
+          previous_release=$(git describe --tags --abbrev=0 "$RELEASE^")
+          changed_files=$(git diff --name-only "$previous_release" "$RELEASE" -- poller)
+          if [ -n "$changed_files" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  poller-image:
+    needs: [release, poller-changes]
+    if: needs.poller-changes.outputs.found == 'true'
     uses: ./.github/workflows/poller.yml
     permissions:
       contents: read
