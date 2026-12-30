@@ -1,6 +1,6 @@
 image:
   repository: ghcr.io/tonylea/repo-poller
-  tag: sha-e399b28
+  tag: v2.16.0
 schedule: "* * * * *"
 terrakube:
   apiUrl: http://terrakube-api-service.terrakube:8080
