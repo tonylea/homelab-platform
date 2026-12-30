@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.18.0](https://github.com/tonylea/homelab-platform/compare/v2.17.0...v2.18.0) (2026-12-30)
+
+### Features
+
+* **argo:** let a settings file pass chart files as values ([1625851](https://github.com/tonylea/homelab-platform/commit/16258511aa0cef95b08631a003b54e915f839b51))
+* **argo:** stop the media parent app pruning while its apps move ([69f1879](https://github.com/tonylea/homelab-platform/commit/69f1879b1e3f52b51f5d1d1ff1dee521334c1f6e))
+* **terraform:** leave the second Plex's name to the media category ([0a8771d](https://github.com/tonylea/homelab-platform/commit/0a8771de7246f0f1cee9b311122049daf1c18ad7))
+* **terraform:** make the nfs and plex2 names aliases of the Mac's own ([830e592](https://github.com/tonylea/homelab-platform/commit/830e592d7e86901a2910a6622b5ed6d1a8f99ce4))
+* **terraform:** name the NFS server and the second Plex in DNS ([f3117fd](https://github.com/tonylea/homelab-platform/commit/f3117fd3024f12dfb58f3119fcb0912a4caf1746))
+
+### Documentation
+
+* add the naming convention for Terraform and UniFi ([04f65a0](https://github.com/tonylea/homelab-platform/commit/04f65a0a114fb32a37d323c12d8916b6ee6d8231))
+* name UniFi clients by location and blocking policies DENY ([1fdf24a](https://github.com/tonylea/homelab-platform/commit/1fdf24ab0f3336d8c33b1c9b7aeac2105bd383d5))
+
 ## [2.17.0](https://github.com/tonylea/homelab-platform/compare/v2.16.0...v2.17.0) (2026-12-30)
 
 ### Features
