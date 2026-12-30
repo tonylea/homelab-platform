@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.16.0](https://github.com/tonylea/homelab-platform/compare/v2.15.0...v2.16.0) (2026-12-30)
+
+### Features
+
+* **poller:** publish the image under the repo's release number ([c5d2371](https://github.com/tonylea/homelab-platform/commit/c5d2371b28552e1d6fb4d35f0a5de3a95f4e0b9b))
+
 ## [2.15.0](https://github.com/tonylea/homelab-platform/compare/v2.14.0...v2.15.0) (2026-12-30)
 
 ### Features
