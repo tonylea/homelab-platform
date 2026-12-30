@@ -5,7 +5,7 @@ resource "terrakube_workspace_vcs" "workspace" {
   name                     = each.key
   repository               = "git@github.com:${local.repository_owner}/${each.value.repository_name}.git"
   branch                   = local.branch
-  folder                   = "/terraform/${each.value.folder_name}"
+  folder                   = each.value.folder
   iac_type                 = "terraform"
   iac_version              = local.terraform_version
   execution_mode           = "remote"

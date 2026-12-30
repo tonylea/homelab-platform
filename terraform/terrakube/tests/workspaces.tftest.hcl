@@ -47,16 +47,16 @@ variables {
   workspaces = {
     terrakube = {
       repository_name = "homelab-platform"
-      folder_name     = "terrakube"
+      folder          = "/terraform/terrakube"
     }
-    example-category-dns = {
+    example-category = {
       repository_name = "example-category"
-      folder_name     = "dns"
+      folder          = "/terraform"
     }
   }
   workspace_service_account_tokens = {
-    terrakube            = "unused"
-    example-category-dns = "unused"
+    terrakube        = "unused"
+    example-category = "unused"
   }
   ssh_private_key     = "unused"
   terrakube_token     = "unused"
@@ -132,9 +132,9 @@ run "every_workspace_runs_the_approval_template_from_main" {
 
   assert {
     condition = (
-      terrakube_workspace_vcs.workspace["example-category-dns"].repository == "git@github.com:tonylea/example-category.git"
-      && terrakube_workspace_vcs.workspace["example-category-dns"].folder == "/terraform/dns"
-      && terrakube_workspace_vcs.workspace["example-category-dns"].ssh_id == terrakube_ssh.category_repo["example-category"].id
+      terrakube_workspace_vcs.workspace["example-category"].repository == "git@github.com:tonylea/example-category.git"
+      && terrakube_workspace_vcs.workspace["example-category"].folder == "/terraform"
+      && terrakube_workspace_vcs.workspace["example-category"].ssh_id == terrakube_ssh.category_repo["example-category"].id
     )
     error_message = "a category workspace must run its folder of the category repository with that repository's SSH key"
   }

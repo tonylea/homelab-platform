@@ -1,8 +1,8 @@
 variable "workspaces" {
-  description = "Workspaces to create, by name, each running the folder /terraform/<folder_name> of its repository"
+  description = "Workspaces to create, by name, each running one folder of its repository"
   type = map(object({
     repository_name = string
-    folder_name     = string
+    folder          = string
   }))
 
   validation {
