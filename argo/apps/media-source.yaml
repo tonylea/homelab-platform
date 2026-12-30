@@ -7,6 +7,3 @@ spec:
     spec:
       source:
         repoURL: git@github.com:tonylea/homelab-media.git
-      syncPolicy:
-        automated:
-          prune: false
