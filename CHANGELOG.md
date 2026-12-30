@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.22.0](https://github.com/tonylea/homelab-platform/compare/v2.21.0...v2.22.0) (2026-12-30)
+
+### Features
+
+* **argo:** turn prune back on for the media apps ([352be73](https://github.com/tonylea/homelab-platform/commit/352be7384fb4d29a5c2140a3b5b1f6665d083a56))
+
+### Reverts
+
+* Revert "chore: ask before Claude runs kubectl" ([5bd770b](https://github.com/tonylea/homelab-platform/commit/5bd770b96691082a42f4417db232c1cae4ada5a7))
+
 ## [2.21.0](https://github.com/tonylea/homelab-platform/compare/v2.20.0...v2.21.0) (2026-12-30)
 
 ### Features
