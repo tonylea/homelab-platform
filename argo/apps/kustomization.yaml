@@ -16,3 +16,7 @@ patches:
     target:
       kind: ApplicationSet
       labelSelector: homelab/applicationset-template=true
+  - path: media-source-and-prune.yaml
+    target:
+      kind: ApplicationSet
+      name: media
