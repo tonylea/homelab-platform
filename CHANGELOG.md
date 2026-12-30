@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.19.0](https://github.com/tonylea/homelab-platform/compare/v2.18.0...v2.19.0) (2026-12-30)
+
+### Features
+
+* **argo:** generate the media apps from their settings files ([6eae504](https://github.com/tonylea/homelab-platform/commit/6eae5042fe5b1e08132dad5d1537f73baf4732ba))
+
 ## [2.18.0](https://github.com/tonylea/homelab-platform/compare/v2.17.0...v2.18.0) (2026-12-30)
 
 ### Features
