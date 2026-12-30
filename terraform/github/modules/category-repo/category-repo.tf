@@ -19,22 +19,22 @@ resource "github_repository_vulnerability_alerts" "category" {
   enabled    = true
 }
 
-resource "tls_private_key" "argocd_and_terrakube" {
+resource "tls_private_key" "read_only" {
   algorithm = "ED25519"
 }
 
-resource "github_repository_deploy_key" "argocd_and_terrakube" {
+resource "github_repository_deploy_key" "read_only" {
   repository = github_repository.category.name
-  title      = "argocd-and-terrakube"
-  key        = tls_private_key.argocd_and_terrakube.public_key_openssh
+  title      = "read-only"
+  key        = tls_private_key.read_only.public_key_openssh
   read_only  = true
 }
 
-resource "onepassword_item" "argocd_and_terrakube_deploy_key" {
+resource "onepassword_item" "read_only_deploy_key" {
   vault    = var.onepassword_vault_id
   title    = "${var.name}-deploy-key"
   category = "password"
-  password = tls_private_key.argocd_and_terrakube.private_key_openssh
+  password = tls_private_key.read_only.private_key_openssh
 }
 
 resource "tls_private_key" "release" {

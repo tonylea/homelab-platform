@@ -44,7 +44,7 @@ run "category_repo_is_public_and_starts_from_the_template" {
   }
 }
 
-run "argocd_and_terrakube_read_with_a_key_stored_in_1password" {
+run "the_read_only_key_is_stored_in_1password" {
   command = apply
 
   module {
@@ -53,27 +53,27 @@ run "argocd_and_terrakube_read_with_a_key_stored_in_1password" {
 
   assert {
     condition = (
-      github_repository_deploy_key.argocd_and_terrakube.repository == "example-category"
-      && github_repository_deploy_key.argocd_and_terrakube.title == "argocd-and-terrakube"
-      && github_repository_deploy_key.argocd_and_terrakube.read_only
-      && github_repository_deploy_key.argocd_and_terrakube.key == tls_private_key.argocd_and_terrakube.public_key_openssh
-      && tls_private_key.argocd_and_terrakube.algorithm == "ED25519"
+      github_repository_deploy_key.read_only.repository == "example-category"
+      && github_repository_deploy_key.read_only.title == "read-only"
+      && github_repository_deploy_key.read_only.read_only
+      && github_repository_deploy_key.read_only.key == tls_private_key.read_only.public_key_openssh
+      && tls_private_key.read_only.algorithm == "ED25519"
     )
-    error_message = "Argo CD and Terrakube need a read-only ED25519 deploy key on the category repository"
+    error_message = "the category repository needs a read-only ED25519 deploy key for whatever clones it"
   }
 
   assert {
     condition = (
-      onepassword_item.argocd_and_terrakube_deploy_key.title == "example-category-deploy-key"
-      && onepassword_item.argocd_and_terrakube_deploy_key.vault == "example-vault"
-      && onepassword_item.argocd_and_terrakube_deploy_key.category == "password"
-      && onepassword_item.argocd_and_terrakube_deploy_key.password == tls_private_key.argocd_and_terrakube.private_key_openssh
+      onepassword_item.read_only_deploy_key.title == "example-category-deploy-key"
+      && onepassword_item.read_only_deploy_key.vault == "example-vault"
+      && onepassword_item.read_only_deploy_key.category == "password"
+      && onepassword_item.read_only_deploy_key.password == tls_private_key.read_only.private_key_openssh
     )
-    error_message = "the read key's private half must be the password of the 1Password item Argo CD and Terrakube look up"
+    error_message = "the read key's private half must be the password of the 1Password item its readers look up"
   }
 
   assert {
-    condition     = tls_private_key.argocd_and_terrakube.private_key_openssh != tls_private_key.release.private_key_openssh
+    condition     = tls_private_key.read_only.private_key_openssh != tls_private_key.release.private_key_openssh
     error_message = "the read key must be separate from the release key"
   }
 }
