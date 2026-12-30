@@ -33,8 +33,37 @@ variables {
     terrakube = "unused"
     example   = "unused"
   }
-  ssh_private_key = "unused"
-  terrakube_token = "unused"
+  ssh_private_key     = "unused"
+  terrakube_token     = "unused"
+  category_repo_names = ["example-category", "other-category"]
+  category_repo_ssh_private_keys = {
+    example-category = "unused"
+    other-category   = "unused"
+  }
+}
+
+run "every_category_repo_gets_an_ssh_key_named_after_it" {
+  command = plan
+
+  module {
+    source = "./modules/organization"
+  }
+
+  assert {
+    condition     = toset(keys(terrakube_ssh.category_repo)) == toset(["example-category", "other-category"])
+    error_message = "there must be one SSH key per category repository"
+  }
+
+  assert {
+    condition = alltrue([
+      for repo, key in terrakube_ssh.category_repo :
+      key.name == repo
+      && key.ssh_type == "ed25519"
+      && key.organization_id == terrakube_organization.homelab.id
+      && key.private_key_wo_version == 1
+    ])
+    error_message = "each category repository's ed25519 SSH key must be named after it and belong to the organisation"
+  }
 }
 
 run "every_workspace_runs_the_approval_template_from_main" {

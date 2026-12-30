@@ -1,4 +1,9 @@
 locals {
+  category_repos = toset([
+    "homelab-media",
+    "homelab-home-automation",
+  ])
+
   workspaces = {
     terrakube = {
       service_account = "terrakube-workspace-terrakube-ro"

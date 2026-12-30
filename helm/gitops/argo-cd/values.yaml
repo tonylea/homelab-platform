@@ -5,6 +5,10 @@ global:
       name: ""
       namespace: ""
 
+categoryRepos:
+  - homelab-media
+  - homelab-home-automation
+
 argo-cd:
   fullnameOverride: argocd
 
