@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.25.0](https://github.com/tonylea/homelab-platform/compare/v2.24.0...v2.25.0) (2026-12-30)
+
+### Features
+
+* **terrakube:** give homelab-media one workspace for all its Terraform ([709eb57](https://github.com/tonylea/homelab-platform/commit/709eb57c2c966599b0eda9865434910585b7ab1f))
+* **terrakube:** run homelab-media's UniFi Terraform ([75d4941](https://github.com/tonylea/homelab-platform/commit/75d49416e2b92d9aa8fd555ed2e2d97260f0e936))
+* **traefik:** give UniFi a URL with a certificate that checks out ([210316c](https://github.com/tonylea/homelab-platform/commit/210316c25dee1e570ea5e02dd52b67738c711d99))
+
 ## [2.24.0](https://github.com/tonylea/homelab-platform/compare/v2.23.0...v2.24.0) (2026-12-30)
 
 ### Features
