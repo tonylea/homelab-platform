@@ -20,6 +20,22 @@ override_resource {
 }
 
 override_resource {
+  target          = terrakube_ssh.homelab_platform
+  override_during = plan
+  values = {
+    id = "00000000-0000-0000-0000-000000000005"
+  }
+}
+
+override_resource {
+  target          = terrakube_ssh.category_repo
+  override_during = plan
+  values = {
+    id = "00000000-0000-0000-0000-000000000006"
+  }
+}
+
+override_resource {
   target          = terrakube_workspace_vcs.workspace
   override_during = plan
   values = {
@@ -28,10 +44,19 @@ override_resource {
 }
 
 variables {
-  workspace_names = ["terrakube", "example"]
+  workspaces = {
+    terrakube = {
+      repository_name = "homelab-platform"
+      folder_name     = "terrakube"
+    }
+    example-category-dns = {
+      repository_name = "example-category"
+      folder_name     = "dns"
+    }
+  }
   workspace_service_account_tokens = {
-    terrakube = "unused"
-    example   = "unused"
+    terrakube            = "unused"
+    example-category-dns = "unused"
   }
   ssh_private_key     = "unused"
   terrakube_token     = "unused"
@@ -97,11 +122,21 @@ run "every_workspace_runs_the_approval_template_from_main" {
   }
 
   assert {
-    condition = alltrue([
-      for name, workspace in terrakube_workspace_vcs.workspace :
-      workspace.folder == "/terraform/${name}"
-    ])
-    error_message = "every workspace folder must be /terraform/<its name>"
+    condition = (
+      terrakube_workspace_vcs.workspace["terrakube"].repository == "git@github.com:tonylea/homelab-platform.git"
+      && terrakube_workspace_vcs.workspace["terrakube"].folder == "/terraform/terrakube"
+      && terrakube_workspace_vcs.workspace["terrakube"].ssh_id == terrakube_ssh.homelab_platform.id
+    )
+    error_message = "a platform workspace must run its folder of homelab-platform with that repository's SSH key"
+  }
+
+  assert {
+    condition = (
+      terrakube_workspace_vcs.workspace["example-category-dns"].repository == "git@github.com:tonylea/example-category.git"
+      && terrakube_workspace_vcs.workspace["example-category-dns"].folder == "/terraform/dns"
+      && terrakube_workspace_vcs.workspace["example-category-dns"].ssh_id == terrakube_ssh.category_repo["example-category"].id
+    )
+    error_message = "a category workspace must run its folder of the category repository with that repository's SSH key"
   }
 
   assert {
