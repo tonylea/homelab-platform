@@ -2,7 +2,7 @@
 
 Procedures for running Terrakube, which applies the Terraform in this repository. Each section is a numbered procedure for one task.
 
-Terrakube runs in the namespace `terrakube`, from `helm/terraform/terrakube`. Its organisation, template, SSH key and workspaces are declared in `terraform/terrakube`, which the `terrakube` workspace applies to itself. `helm/gitops/repo-poller` runs the CronJob that starts plans.
+Terrakube runs in the namespace `terrakube`, from `helm/terraform/terrakube`. Its organisation, template, SSH keys and workspaces are declared in `terraform/terrakube`, which the `terrakube` workspace applies to itself. `helm/gitops/repo-poller` runs the CronJob that starts plans.
 
 Terrakube holds no secret of its own: every value below lives in a 1Password item in the vault Homelab and reaches the cluster through an ExternalSecret.
 
@@ -141,6 +141,18 @@ CloudNativePG generates the password into `terrakube-postgres-app` and it is not
 3. Force a sync of `homelab-platform-repo` in the namespace of Argo CD. Argo CD reads the secret live, so no restart is needed.
 4. Raise `private_key_wo_version` in `ssh.tf` and in `repo-homelab-platform.tf`. Open a pull request.
 5. Approve the plan of the `terrakube` workspace in Terrakube. Approve the plan of the `semaphore` workspace after that. It runs from the same pull request.
+
+### homelab-media-deploy-key and homelab-home-automation-deploy-key
+
+- Lives in: 1Password items `homelab-media-deploy-key` and `homelab-home-automation-deploy-key`, field `password`. Terraform owns both keys: `terraform/github/modules/category-repo` generates each pair, adds the public half to its repository as a read-only deploy key and writes the private half to the item. Never edit an item by hand.
+- Read by two consumers:
+  - Argo CD: ExternalSecrets `homelab-media-repo` and `homelab-home-automation-repo`, in `helm/gitops/argo-cd`;
+  - Terrakube: `terrakube_ssh.category_repo` in `terraform/terrakube/modules/organization/ssh.tf`.
+
+1. In `terraform/github/modules/category-repo`, rename the resource `tls_private_key.read_only`, together with every reference to it, its tests included. Terraform then generates a new pair and replaces the deploy key and the item's value. The module is shared, so both repositories get new keys.
+2. In `ssh.tf`, raise `private_key_wo_version` of `terrakube_ssh.category_repo`. Open one pull request with both changes.
+3. Approve the plan of the `github` workspace in Terrakube. Approve the plan of the `terrakube` workspace after that, since it reads the items the `github` workspace writes.
+4. Force a sync of both ExternalSecrets in the namespace of Argo CD. Argo CD reads the secrets live, so no restart is needed.
 
 ### Each workspace's 1Password service account token
 
