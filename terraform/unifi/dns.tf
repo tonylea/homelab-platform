@@ -3,6 +3,7 @@ locals {
     traefik        = "traefik.${local.internal_zone}"
     telemetry      = "telemetry.${local.internal_zone}"
     syslog         = "syslog.${local.internal_zone}"
+    nfs            = "nfs.${local.internal_zone}"
     plex           = "plex.${local.internal_zone}"
     audiobooks     = "audiobooks.${local.internal_zone}"
     calibre        = "calibre.${local.internal_zone}"
@@ -54,6 +55,12 @@ resource "unifi_dns_record" "syslog" {
   name        = local.dns_record_names["syslog"]
   record_type = "A"
   value       = local.cluster_values["load-balancer-ips-vector-syslog"]
+}
+
+resource "unifi_dns_record" "nfs" {
+  name        = local.dns_record_names["nfs"]
+  record_type = "CNAME"
+  value       = local.cluster_values["hosts-mac-mini-name"]
 }
 
 resource "unifi_dns_record" "plex" {

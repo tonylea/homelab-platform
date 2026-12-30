@@ -25,7 +25,7 @@ This repo holds the shared services of a home Kubernetes cluster (networking, st
 - **An ApplicationSet can never delete an app.** Every ApplicationSet keeps `preserveResourcesOnDeletion: true` and `applicationsSync: create-update`. An app is retired by deleting its chart folder, then its Argo app.
 - **Other charts depend on what this repo provides.** A change to a Gateway, a StorageClass, a `global` key, a CRD version or a node label key is checked against every chart in this repo, and named at the top of the pull request so the user can check the charts held elsewhere.
 - **One chart per function.** Each chart here wraps one of three things: the project's own chart, where it is official or widely used and does what is needed; a `helm-chart-<name>` repo created by `terraform/github`, where the project publishes none; or, for a few manifests with no image of their own, templates in the chart folder.
-- **Each Terraform root module reads 1Password with its own service account**, passed in as `op_service_account_token`. Tokens are never shared between modules.
+- **Terraform root modules share 1Password service accounts**: a read-only one, or a read-write one where the module writes items, passed in as `op_service_account_token`. Terrakube runs every module and every account reads the same vault, so a new module uses an existing account.
 - **A resource that already exists is imported, never recreated**, unless the user agrees to a replacement.
 - **New names follow `docs/naming-convention.md`.** Read it before naming a Terraform file, a Terraform label or anything in UniFi.
 - **Terraform tests assert on what the code declares.** Mocks stand in only for the provider's API.

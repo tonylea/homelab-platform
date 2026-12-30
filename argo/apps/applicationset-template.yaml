@@ -91,6 +91,9 @@ spec:
           {{- if hasKey $settings "skipCrds" }}
           skipCrds: {{ toJson $settings.skipCrds }}
           {{- end }}
+          {{- if hasKey $settings "fileParameters" }}
+          fileParameters: {{ toJson $settings.fileParameters }}
+          {{- end }}
           {{- if $global }}
           valuesObject: {{ dict "global" $global | toJson }}
           {{- end }}
