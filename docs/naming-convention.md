@@ -19,6 +19,6 @@ A label is the thing's own name in snake_case, such as `helm_chart_plex`. It nev
 
 ## UniFi names
 
-- **Client:** the app's name as its own project writes it, such as `Zigbee2MQTT`, with the purpose added where the app has more than one client.
-- **Firewall policy:** `ALLOW <source> to <destination>`, or `BLOCK` for a policy that blocks, with the purpose added where that pair has more than one.
+- **Client:** the app's name as its own project writes it, such as `Zigbee2MQTT`. Where the app has instances in more than one place, it is `<app> - <location>`, such as `Home Assistant - k3s`.
+- **Firewall policy:** `ALLOW <source> to <destination>`, or `DENY <source> to <destination>` for a policy that blocks, with the purpose added where that pair has more than one.
 - **Network:** `V<VLAN ID> <what it carries>`, such as `V10 Trusted`.
