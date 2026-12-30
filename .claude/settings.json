@@ -1,8 +1,7 @@
 {
   "permissions": {
     "ask": [
-      "Bash(gh *)",
-      "Bash(kubectl *)"
+      "Bash(gh *)"
     ]
   }
 }
