@@ -23,14 +23,32 @@ resource "semaphoreui_project_inventory" "nodes" {
   }
 }
 
+module "manual_runs_only_hosts" {
+  source = "./modules/inventory-group-hosts"
+
+  inventory_yaml = data.github_repository_file.inventory.content
+  group          = local.manual_runs_only_group
+}
+
+locals {
+  manual_runs_only_group = "manual_runs_only"
+}
+
 resource "semaphoreui_project_template" "k3s_cluster" {
   project_id     = semaphoreui_project.homelab.id
   name           = "k3s-cluster"
   playbook       = "ansible/playbooks/k3s-cluster/k3s-cluster.yml"
-  arguments      = ["--limit", "k3s_cluster"]
+  arguments      = ["--limit", "k3s_cluster:!${local.manual_runs_only_group}"]
   repository_id  = semaphoreui_project_repository.homelab_platform.id
   inventory_id   = semaphoreui_project_inventory.nodes.id
   environment_id = module.k3s_cluster_environment.id
+
+  lifecycle {
+    precondition {
+      condition     = length(module.manual_runs_only_hosts.short_names) > 0
+      error_message = "Ansible ignores an excluded group that is missing or empty, so the run would include its hosts"
+    }
+  }
 }
 
 moved {
