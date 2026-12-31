@@ -126,6 +126,12 @@ create_ansible_user() {
   echo "$public_key" | sudo install -m 0600 -o "$login" -g "$login" /dev/stdin "$home/.ssh/authorized_keys"
 }
 
+install_python3_apt() {
+  set -euo pipefail
+  sudo apt-get update
+  sudo apt-get install -y python3-apt
+}
+
 report_usb_disk() {
   local host=$1
   ssh "$host" bash -s <<<"$(declare -f fail disk_of_root usb_disks_other_than_root stable_path gib_of_disk is_blank require_unmounted warn_if_little_room_for_k3s_on_root usb_disk_report); usb_disk_report $k3s_data_gib"
@@ -172,7 +178,7 @@ login=$(op read "op://$vault/$item/username")
 password_hash=$(op read "op://$vault/$item/password" | ssh "$host" openssl passwd -6 -stdin)
 public_key=$(op read "op://$vault/$ansible_ssh_key_item/public key")
 
-node_setup_command="$(declare -f wipe_disk partition_and_format_disk create_ansible_user); ${disk_setup_call}create_ansible_user $(printf '%q ' "$login" "$password_hash" "$public_key")"
+node_setup_command="$(declare -f wipe_disk partition_and_format_disk create_ansible_user install_python3_apt); ${disk_setup_call}create_ansible_user $(printf '%q ' "$login" "$password_hash" "$public_key"); install_python3_apt"
 ssh -t "$host" "$node_setup_command"
 
 echo "$login on $node_name has sudo with the password in $item, and logs in with $ansible_ssh_key_item."
