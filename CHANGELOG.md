@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.30.0](https://github.com/tonylea/homelab-platform/compare/v2.29.0...v2.30.0) (2026-12-31)
+
+### Features
+
+* **ansible:** build k3s nodes with baseline roles that no longer patch ([e4939dc](https://github.com/tonylea/homelab-platform/commit/e4939dce513793a0b791fef5aa1c00c3c8d654b5))
+* **ansible:** stop homelab-mac upgrading Tart on every run ([2909f41](https://github.com/tonylea/homelab-platform/commit/2909f41ed277166c848aeb37d222466a177d5864))
+
 ## [2.29.0](https://github.com/tonylea/homelab-platform/compare/v2.28.0...v2.29.0) (2026-12-31)
 
 ### Features
