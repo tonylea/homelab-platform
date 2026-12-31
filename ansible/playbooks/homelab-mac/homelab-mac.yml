@@ -38,42 +38,6 @@
       - "{{ nfs_exports_samsung_t7 }}"
       - "{{ nfs_exports_crucial }}"
       - "{{ nfs_exports_kingston }}"
-    homelab_mac_folders:
-      - "{{ nfs_exports_kingston }}/config-data/sonarr"
-      - "{{ nfs_exports_kingston }}/config-data/radarr"
-      - "{{ nfs_exports_kingston }}/config-data/lidarr"
-      - "{{ nfs_exports_kingston }}/config-data/bookshelf"
-      - "{{ nfs_exports_kingston }}/config-data/bazarr"
-      - "{{ nfs_exports_kingston }}/config-data/recyclarr"
-      - "{{ nfs_exports_kingston }}/config-data/kometa/assets"
-      - "{{ nfs_exports_kingston }}/config-data/kometa/backups"
-      - "{{ nfs_exports_kingston }}/config-data/home-assistant/backups"
-      - "{{ nfs_exports_kingston }}/config-data/tdarr"
-      - "{{ nfs_exports_media1 }}/Video/tv-shows/downloads"
-      - "{{ nfs_exports_media1 }}/Video/tv-shows/library"
-      - "{{ nfs_exports_media2 }}/Video/movies/downloads"
-      - "{{ nfs_exports_media2 }}/Video/movies/library"
-      - "{{ nfs_exports_media2 }}/Video/other/downloads"
-      - "{{ nfs_exports_media2 }}/Video/youtube/downloads"
-      - "{{ nfs_exports_media2 }}/Video/youtube/library"
-      - "{{ nfs_exports_crucial }}/music/downloads"
-      - "{{ nfs_exports_crucial }}/music/library"
-      - "{{ nfs_exports_crucial }}/Downloaders/transmission"
-      - "{{ nfs_exports_crucial }}/Downloaders/sabnzbd/incomplete"
-      - "{{ nfs_exports_crucial }}/Downloaders/sabnzbd/complete"
-      - "{{ nfs_exports_kingston }}/Books/downloads"
-      - "{{ nfs_exports_kingston }}/Books/library"
-      - "{{ nfs_exports_kingston }}/Audio/Audiobooks/downloads"
-      - "{{ nfs_exports_kingston }}/Audio/Audiobooks/library"
-      - "{{ nfs_exports_sabrent }}/comics/cache"
-      - "{{ nfs_exports_sabrent }}/comics/downloads"
-      - "{{ nfs_exports_sabrent }}/comics/library"
-      - "{{ nfs_exports_samsung_t5 }}/comics/cache"
-      - "{{ nfs_exports_samsung_t5 }}/comics/downloads"
-      - "{{ nfs_exports_samsung_t5 }}/comics/library"
-      - "{{ nfs_exports_samsung_t7 }}/comics/cache"
-      - "{{ nfs_exports_samsung_t7 }}/comics/downloads"
-      - "{{ nfs_exports_samsung_t7 }}/comics/library"
     homelab_mac_tart: /opt/homebrew/bin/tart
     homelab_mac_debian_image_url: https://cloud.debian.org/images/cloud/trixie/latest/debian-13-generic-arm64.raw
     homelab_mac_debian_checksums_url: https://cloud.debian.org/images/cloud/trixie/latest/SHA512SUMS
@@ -141,11 +105,6 @@
         name: openai/tools/tart
         state: latest
 
-    - name: Install Plex
-      community.general.homebrew_cask:
-        name: plex-media-server
-        state: present
-
     - name: Read power settings
       ansible.builtin.command: pmset -g
       check_mode: false
@@ -179,12 +138,11 @@
       when: "'Indexing disabled.' not in item.stdout"
       changed_when: true
 
-    - name: Create the folders the cluster's apps mount
+    - name: Create the folder Home Assistant's backups are written to
       ansible.builtin.file:
-        path: "{{ item }}"
+        path: "{{ nfs_exports_kingston }}/config-data/home-assistant/backups"
         state: directory
         mode: "0755"
-      loop: "{{ homelab_mac_folders }}"
 
     - name: Write the NFS exports
       ansible.builtin.template:
