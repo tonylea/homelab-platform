@@ -53,7 +53,7 @@ warn_if_little_room_for_k3s_on_root() {
   local k3s_data_gib=$1 free_gib
   free_gib=$(df --output=avail --block-size=1G / | tail -n 1 | tr -d ' ')
   if ((free_gib < k3s_data_gib)); then
-    echo "Warning: / has ${free_gib} GiB free and k3s will keep its images there; the other workers' k3s use 15-21 GiB." >&2
+    echo "Warning: / has ${free_gib} GiB free for k3s, under the ${k3s_data_gib} GiB a USB disk would give it." >&2
   fi
 }
 
