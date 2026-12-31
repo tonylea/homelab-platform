@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.26.0](https://github.com/tonylea/homelab-platform/compare/v2.25.0...v2.26.0) (2026-12-31)
+
+### Features
+
+* **ansible:** give media its own playbook ([1216b29](https://github.com/tonylea/homelab-platform/commit/1216b29726f7393fc68e3e67ebadee59eaf650c3))
+* **semaphore:** add media's template, starting in check mode ([1b4f887](https://github.com/tonylea/homelab-platform/commit/1b4f88786c619dc54f18ce58650de81310d356da))
+
 ## [2.25.0](https://github.com/tonylea/homelab-platform/compare/v2.24.0...v2.25.0) (2026-12-30)
 
 ### Features
