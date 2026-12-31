@@ -100,6 +100,20 @@ wipe_disk() {
   sudo udevadm settle
 }
 
+partition_and_format_disk() {
+  set -euo pipefail
+  local disk=/dev/$1 k3s_data_gib=$2 partition_label
+  printf '%s\n' 'label: gpt' "size=${k3s_data_gib}GiB, name=k3s" 'name=longhorn' | sudo sfdisk --quiet "$disk"
+  sudo udevadm settle
+  for partition_label in k3s longhorn; do
+    sudo mkfs.ext4 -F -q -L "$partition_label" "/dev/disk/by-partlabel/$partition_label"
+  done
+}
+
+show_disk_layout() {
+  lsblk --output NAME,SIZE,FSTYPE,LABEL,PARTLABEL "/dev/$1"
+}
+
 create_ansible_user() {
   set -euo pipefail
   local login=$1 password_hash=$2 public_key=$3 home
@@ -142,10 +156,13 @@ host=$1
 
 report=$(report_usb_disk "$host")
 read -r disk_name disk_path disk_gib disk_state <<<"$report"
-wipe_call=""
+disk_setup_call=""
 if [[ ${disk_state:-} == used ]]; then
   confirm_wipe "$disk_path"
-  wipe_call="wipe_disk $disk_name; "
+  disk_setup_call="wipe_disk $disk_name; "
+fi
+if [[ $disk_name != none ]]; then
+  disk_setup_call+="partition_and_format_disk $disk_name $k3s_data_gib; "
 fi
 
 node_name=$(ssh "$host" hostname)
@@ -155,15 +172,13 @@ login=$(op read "op://$vault/$item/username")
 password_hash=$(op read "op://$vault/$item/password" | ssh "$host" openssl passwd -6 -stdin)
 public_key=$(op read "op://$vault/$ansible_ssh_key_item/public key")
 
-node_setup_command="$(declare -f wipe_disk create_ansible_user); ${wipe_call}create_ansible_user $(printf '%q ' "$login" "$password_hash" "$public_key")"
+node_setup_command="$(declare -f wipe_disk partition_and_format_disk create_ansible_user); ${disk_setup_call}create_ansible_user $(printf '%q ' "$login" "$password_hash" "$public_key")"
 ssh -t "$host" "$node_setup_command"
 
 echo "$login on $node_name has sudo with the password in $item, and logs in with $ansible_ssh_key_item."
 if [[ $disk_name == none ]]; then
   echo "No USB disk: k3s stays on /, and the node uses Longhorn volumes without storing any."
 else
-  final_report=$(report_usb_disk "$host")
-  read -r _ _ _ disk_state <<<"$final_report"
-  [[ $disk_state == blank ]] || fail "$disk_path still holds data after the wipe."
-  echo "USB disk $disk_path (${disk_gib} GiB) is blank: ${k3s_data_gib} GiB for k3s, the remaining $((disk_gib - k3s_data_gib)) GiB for Longhorn."
+  echo "USB disk $disk_path (${disk_gib} GiB): ${k3s_data_gib} GiB ext4 for k3s, the remaining space ext4 for Longhorn."
+  ssh "$host" bash -s <<<"$(declare -f show_disk_layout); show_disk_layout $disk_name"
 fi
