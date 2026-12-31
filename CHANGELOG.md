@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.27.3](https://github.com/tonylea/homelab-platform/compare/v2.27.2...v2.27.3) (2026-12-31)
+
+### Bug Fixes
+
+* **ansible:** pin the k3s-cluster roles that fail a dry run on a node without python3-apt ([97918dd](https://github.com/tonylea/homelab-platform/commit/97918dddd3593ac14d787b9a6f10daa012a7681f))
+* **scripts:** install python3-apt so Ansible can dry-run a new node ([9f875fc](https://github.com/tonylea/homelab-platform/commit/9f875fc46c0ec18737164da31aaac3c2c2266339))
+
 ## [2.27.2](https://github.com/tonylea/homelab-platform/compare/v2.27.1...v2.27.2) (2026-12-31)
 
 ### Bug Fixes
