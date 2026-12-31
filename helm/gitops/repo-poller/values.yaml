@@ -11,6 +11,8 @@ semaphore:
   apiUrl: http://semaphore.semaphore:3000
   dryRun: false
   autoApplyTemplates: []
+  manualTemplates:
+    - homelab/patch
 pushgatewayUrl: http://pushgateway.observability:9091
 resources:
   requests:
