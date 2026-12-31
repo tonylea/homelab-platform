@@ -47,3 +47,13 @@ resource "semaphoreui_project_template" "homelab_mac" {
   inventory_id   = semaphoreui_project_inventory.nodes.id
   environment_id = module.homelab_mac_environment.id
 }
+
+resource "semaphoreui_project_template" "media" {
+  project_id     = semaphoreui_project.homelab.id
+  name           = "media"
+  playbook       = "ansible/playbooks/media/media.yml"
+  arguments      = ["--limit", "media_shares,homelab_mac", "--check", "--diff"]
+  repository_id  = semaphoreui_project_repository.homelab_platform.id
+  inventory_id   = semaphoreui_project_inventory.nodes.id
+  environment_id = module.media_environment.id
+}
