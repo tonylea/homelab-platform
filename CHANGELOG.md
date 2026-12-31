@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.27.2](https://github.com/tonylea/homelab-platform/compare/v2.27.1...v2.27.2) (2026-12-31)
+
+### Bug Fixes
+
+* **ansible:** fail a k3s-cluster dry run on any label read error except a node not yet in the cluster ([748be95](https://github.com/tonylea/homelab-platform/commit/748be95a28208479ba19946d7945fb95b44a6716))
+* **ansible:** let the k3s-cluster dry run finish on a node that is not in the cluster yet ([b3a55de](https://github.com/tonylea/homelab-platform/commit/b3a55de9662ec52e0ff518bd05aa06efc0219d82))
+* **ansible:** pin the k3s-cluster roles that complete a dry run on a fresh node ([e315fe9](https://github.com/tonylea/homelab-platform/commit/e315fe94fb003d7c541bc7b25154b1119d8dcac6))
+
 ## [2.27.1](https://github.com/tonylea/homelab-platform/compare/v2.27.0...v2.27.1) (2026-12-31)
 
 ### Bug Fixes
