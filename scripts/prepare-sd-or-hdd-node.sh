@@ -36,13 +36,17 @@ gib_of_disk() {
   echo $(($(lsblk --nodeps --noheadings --bytes --output SIZE "/dev/$1") / 1024 ** 3))
 }
 
-require_blank() {
-  local name=$1 path=$2 devices signatures
+is_blank() {
+  local name=$1 devices signatures
   devices=$(lsblk --noheadings --list --output NAME "/dev/$name" | wc -l)
   signatures=$(lsblk --nodeps --noheadings --output FSTYPE,PTTYPE "/dev/$name" | tr -d ' ')
-  if ((devices > 1)) || [[ -n $signatures ]]; then
-    fail "$path holds partitions or data. If nothing on it is wanted, wipe it with: sudo wipefs --all $path"
-  fi
+  ((devices == 1)) && [[ -z $signatures ]]
+}
+
+require_unmounted() {
+  local name=$1 path=$2 mounts
+  mounts=$(lsblk --noheadings --list --output MOUNTPOINTS "/dev/$name" | sed '/^$/d' | paste -sd ' ' -)
+  [[ -z $mounts ]] || fail "$path is in use, mounted at $mounts: unmount it first."
 }
 
 require_room_for_k3s_on_root() {
@@ -52,7 +56,7 @@ require_room_for_k3s_on_root() {
     fail "No USB disk, and / has ${free_gib} GiB free: k3s needs ${k3s_data_gib} GiB. Attach a USB SSD for k3s and Longhorn."
 }
 
-check_storage() {
+usb_disk_report() {
   set -euo pipefail
   local k3s_data_gib=$1 name path size_gib
   local -a disks
@@ -61,20 +65,38 @@ check_storage() {
   case ${#disks[@]} in
     0)
       require_room_for_k3s_on_root "$k3s_data_gib"
-      echo "No USB disk: k3s stays on /, and the node uses Longhorn volumes without storing any."
+      echo none
       ;;
     1)
       name=${disks[0]}
       path=$(stable_path "$name")
       size_gib=$(gib_of_disk "$name")
       ((size_gib > k3s_data_gib)) || fail "$path is ${size_gib} GiB: k3s alone takes ${k3s_data_gib} GiB."
-      require_blank "$name" "$path"
-      echo "USB disk $path (${size_gib} GiB) is blank: ${k3s_data_gib} GiB for k3s, the remaining $((size_gib - k3s_data_gib)) GiB for Longhorn."
+      require_unmounted "$name" "$path"
+      if is_blank "$name"; then
+        echo "$name $path $size_gib blank"
+      else
+        lsblk --output NAME,SIZE,FSTYPE,LABEL,PARTLABEL "/dev/$name" >&2
+        echo "$name $path $size_gib used"
+      fi
       ;;
     *)
       fail "More than one USB disk (${disks[*]}): leave only the one for k3s and Longhorn attached."
       ;;
   esac
+}
+
+wipe_disk() {
+  set -euo pipefail
+  local disk=/dev/$1
+  local -a partitions
+  mapfile -t partitions < <(lsblk --noheadings --list --output PATH,TYPE "$disk" | awk '$2 == "part" { print $1 }')
+  if ((${#partitions[@]} > 0)); then
+    sudo wipefs --all --quiet "${partitions[@]}"
+  fi
+  sudo wipefs --all --quiet "$disk"
+  sudo blockdev --rereadpt "$disk"
+  sudo udevadm settle
 }
 
 create_ansible_user() {
@@ -87,6 +109,17 @@ create_ansible_user() {
   home=$(getent passwd "$login" | cut -d: -f6)
   sudo install -d -m 0700 -o "$login" -g "$login" "$home/.ssh"
   echo "$public_key" | sudo install -m 0600 -o "$login" -g "$login" /dev/stdin "$home/.ssh/authorized_keys"
+}
+
+report_usb_disk() {
+  local host=$1
+  ssh "$host" bash -s <<<"$(declare -f fail disk_of_root usb_disks_other_than_root stable_path gib_of_disk is_blank require_unmounted require_room_for_k3s_on_root usb_disk_report); usb_disk_report $k3s_data_gib"
+}
+
+confirm_wipe() {
+  local path=$1 answer
+  read -r -p "Everything on $path above will be erased for k3s and Longhorn. Type wipe to go on: " answer </dev/tty
+  [[ $answer == wipe ]] || fail "Left $path untouched."
 }
 
 ensure_credentials_item() {
@@ -106,18 +139,30 @@ if (($# != 1)); then
 fi
 host=$1
 
-check_storage_command="$(declare -f fail disk_of_root usb_disks_other_than_root stable_path gib_of_disk require_blank require_room_for_k3s_on_root check_storage); check_storage $k3s_data_gib"
-storage=$(ssh "$host" bash -s <<<"$check_storage_command")
+report=$(report_usb_disk "$host")
+read -r disk_name disk_path disk_gib disk_state <<<"$report"
+wipe_call=""
+if [[ ${disk_state:-} == used ]]; then
+  confirm_wipe "$disk_path"
+  wipe_call="wipe_disk $disk_name; "
+fi
+
 node_name=$(ssh "$host" hostname)
 item=ansible-$node_name
-
 ensure_credentials_item "$item"
 login=$(op read "op://$vault/$item/username")
 password_hash=$(op read "op://$vault/$item/password" | ssh "$host" openssl passwd -6 -stdin)
 public_key=$(op read "op://$vault/$ansible_ssh_key_item/public key")
 
-create_ansible_user_command="$(declare -f create_ansible_user); create_ansible_user $(printf '%q ' "$login" "$password_hash" "$public_key")"
-ssh -t "$host" "$create_ansible_user_command"
+node_setup_command="$(declare -f wipe_disk create_ansible_user); ${wipe_call}create_ansible_user $(printf '%q ' "$login" "$password_hash" "$public_key")"
+ssh -t "$host" "$node_setup_command"
 
 echo "$login on $node_name has sudo with the password in $item, and logs in with $ansible_ssh_key_item."
-echo "$storage"
+if [[ $disk_name == none ]]; then
+  echo "No USB disk: k3s stays on /, and the node uses Longhorn volumes without storing any."
+else
+  final_report=$(report_usb_disk "$host")
+  read -r _ _ _ disk_state <<<"$final_report"
+  [[ $disk_state == blank ]] || fail "$disk_path still holds data after the wipe."
+  echo "USB disk $disk_path (${disk_gib} GiB) is blank: ${k3s_data_gib} GiB for k3s, the remaining $((disk_gib - k3s_data_gib)) GiB for Longhorn."
+fi
