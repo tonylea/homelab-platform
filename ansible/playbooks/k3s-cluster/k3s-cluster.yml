@@ -49,7 +49,7 @@
   roles:
     - k3s
 
-- name: Labels on running k3s nodes
+- name: Add labels based on inventory
   hosts: k3s_cluster
   become: true
   vars:
