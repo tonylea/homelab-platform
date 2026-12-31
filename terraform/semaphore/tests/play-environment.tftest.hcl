@@ -86,9 +86,101 @@ run "each_host_gets_a_login_and_a_password_env_secret_named_after_it" {
     error_message = "every secret must be of type env so the password stays off the command line"
   }
 
+}
+
+run "each_secret_version_is_derived_from_its_name_so_a_renamed_list_position_resends_its_value" {
+  command = plan
+
+  module {
+    source = "./modules/play-environment"
+  }
+
   assert {
-    condition     = alltrue([for secret in semaphoreui_project_environment.play.secrets : secret.value_wo_version == 1])
-    error_message = "every secret must be written at version 1"
+    condition = alltrue([
+      for secret in semaphoreui_project_environment.play.secrets :
+      secret.value_wo_version == parseint(substr(sha256(secret.name), 0, 12), 16)
+    ])
+    error_message = "every secret's version must be the number derived from a hash of its name"
+  }
+
+  assert {
+    condition     = alltrue([for secret in semaphoreui_project_environment.play.secrets : secret.value_wo_version != 1])
+    error_message = "no secret may keep the old fixed version 1, or the first apply would not rewrite its value"
+  }
+}
+
+run "inserting_a_host_gives_shifted_positions_the_versions_of_their_new_names" {
+  command = plan
+
+  module {
+    source = "./modules/play-environment"
+  }
+
+  variables {
+    hosts = ["node-a", "node-ab", "node-b"]
+    host_credentials = {
+      "node-a" = {
+        login           = "example-user-a"
+        become_password = "unused-a"
+      }
+      "node-ab" = {
+        login           = "example-user-ab"
+        become_password = "unused-ab"
+      }
+      "node-b" = {
+        login           = "example-user-b"
+        become_password = "unused-b"
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      [for secret in semaphoreui_project_environment.play.secrets : secret.name]
+      == ["LOGIN_NODE_A", "BECOME_PASSWORD_NODE_A", "LOGIN_NODE_AB", "BECOME_PASSWORD_NODE_AB", "LOGIN_NODE_B", "BECOME_PASSWORD_NODE_B"]
+    )
+    error_message = "the inserted host must sit in the middle of the list so later positions shift"
+  }
+
+  assert {
+    condition = alltrue([
+      for secret in semaphoreui_project_environment.play.secrets :
+      secret.value_wo_version == parseint(substr(sha256(secret.name), 0, 12), 16)
+    ])
+    error_message = "every position, shifted ones included, must carry the version of the name now at that position"
+  }
+
+  assert {
+    condition = (
+      semaphoreui_project_environment.play.secrets[4].value_wo_version
+      != semaphoreui_project_environment.play.secrets[2].value_wo_version
+    )
+    error_message = "a position that now holds a different name must not keep the version of the name it held before"
+  }
+}
+
+run "a_name_keeps_the_same_version_wherever_it_sits_in_the_list" {
+  command = plan
+
+  module {
+    source = "./modules/play-environment"
+  }
+
+  variables {
+    hosts = ["node-b", "node-a"]
+  }
+
+  assert {
+    condition = (
+      { for secret in semaphoreui_project_environment.play.secrets : secret.name => secret.value_wo_version }
+      == {
+        LOGIN_NODE_A           = parseint(substr(sha256("LOGIN_NODE_A"), 0, 12), 16)
+        BECOME_PASSWORD_NODE_A = parseint(substr(sha256("BECOME_PASSWORD_NODE_A"), 0, 12), 16)
+        LOGIN_NODE_B           = parseint(substr(sha256("LOGIN_NODE_B"), 0, 12), 16)
+        BECOME_PASSWORD_NODE_B = parseint(substr(sha256("BECOME_PASSWORD_NODE_B"), 0, 12), 16)
+      }
+    )
+    error_message = "a secret's version must depend on its name only, not on its position or on the other hosts"
   }
 }
 
