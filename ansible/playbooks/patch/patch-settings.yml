@@ -1,0 +1,10 @@
+patch_longhorn_namespace: longhorn-system
+patch_longhorn_unhealthy_robustness:
+  - degraded
+  - faulted
+patch_longhorn_wait_retries: 120
+patch_longhorn_wait_delay_seconds: 30
+patch_drain_timeout: 10m
+patch_reboot_timeout_seconds: 1200
+patch_node_ready_retries: 60
+patch_node_ready_delay_seconds: 10

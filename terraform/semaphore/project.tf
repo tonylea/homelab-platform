@@ -57,3 +57,13 @@ resource "semaphoreui_project_template" "media" {
   inventory_id   = semaphoreui_project_inventory.nodes.id
   environment_id = module.media_environment.id
 }
+
+resource "semaphoreui_project_template" "patch" {
+  project_id     = semaphoreui_project.homelab.id
+  name           = "patch"
+  playbook       = "ansible/playbooks/patch/patch.yml"
+  arguments      = ["--limit", "k3s_cluster,homelab_mac"]
+  repository_id  = semaphoreui_project_repository.homelab_platform.id
+  inventory_id   = semaphoreui_project_inventory.nodes.id
+  environment_id = module.patch_environment.id
+}

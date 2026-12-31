@@ -1,0 +1,66 @@
+- name: Wait for no Longhorn volume to be degraded or faulted
+  ansible.builtin.include_tasks: wait-for-longhorn-volumes.yml
+
+- name: Read the node's boot ID
+  ansible.builtin.command:
+    argv:
+      - k3s
+      - kubectl
+      - get
+      - node
+      - "{{ ansible_facts['nodename'] }}"
+      - -o
+      - jsonpath={.status.nodeInfo.bootID}
+  delegate_to: "{{ k3s_server }}"
+  register: patch_boot_id_before
+  check_mode: false
+  changed_when: false
+
+- name: Cordon the node
+  ansible.builtin.command:
+    argv: [k3s, kubectl, cordon, "{{ ansible_facts['nodename'] }}"]
+  delegate_to: "{{ k3s_server }}"
+  changed_when: true
+
+- name: Drain the node
+  ansible.builtin.command:
+    argv:
+      - k3s
+      - kubectl
+      - drain
+      - "{{ ansible_facts['nodename'] }}"
+      - --ignore-daemonsets
+      - --delete-emptydir-data
+      - --timeout={{ patch_drain_timeout }}
+  delegate_to: "{{ k3s_server }}"
+  changed_when: true
+
+- name: Reboot and wait for the node to come back
+  ansible.builtin.reboot:
+    reboot_timeout: "{{ patch_reboot_timeout_seconds }}"
+
+- name: Wait for the kubelet to report in after the reboot and the node to be Ready
+  ansible.builtin.command:
+    argv:
+      - k3s
+      - kubectl
+      - get
+      - node
+      - "{{ ansible_facts['nodename'] }}"
+      - -o
+      - jsonpath={.status.nodeInfo.bootID} {.status.conditions[?(@.type=="Ready")].status}
+  delegate_to: "{{ k3s_server }}"
+  vars:
+    patch_node_report: "{{ patch_node_ready.stdout.split() }}"
+  register: patch_node_ready
+  check_mode: false
+  changed_when: false
+  retries: "{{ patch_node_ready_retries }}"
+  delay: "{{ patch_node_ready_delay_seconds }}"
+  until: patch_node_ready.rc == 0 and patch_node_report | length == 2 and patch_node_report[0] != patch_boot_id_before.stdout and patch_node_report[1] == 'True'
+
+- name: Uncordon the node
+  ansible.builtin.command:
+    argv: [k3s, kubectl, uncordon, "{{ ansible_facts['nodename'] }}"]
+  delegate_to: "{{ k3s_server }}"
+  changed_when: true

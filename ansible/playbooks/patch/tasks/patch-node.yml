@@ -1,0 +1,14 @@
+- name: Upgrade the node's packages
+  ansible.builtin.include_tasks: upgrade-packages.yml
+
+- name: Stage the node's EEPROM update
+  ansible.builtin.include_tasks: stage-eeprom-update.yml
+
+- name: Check whether the node needs a reboot
+  ansible.builtin.stat:
+    path: /run/reboot-required
+  register: patch_reboot_required
+
+- name: Reboot the node
+  ansible.builtin.include_tasks: reboot-node.yml
+  when: patch_reboot_required.stat.exists and not ansible_check_mode

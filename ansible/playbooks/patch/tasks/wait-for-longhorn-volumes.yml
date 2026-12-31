@@ -1,0 +1,20 @@
+- name: Read the robustness of every Longhorn volume
+  ansible.builtin.command:
+    argv:
+      - k3s
+      - kubectl
+      - get
+      - volumes.longhorn.io
+      - --namespace
+      - "{{ patch_longhorn_namespace }}"
+      - -o
+      - jsonpath={.items[*].status.robustness}
+  delegate_to: "{{ k3s_server }}"
+  vars:
+    patch_longhorn_unhealthy_volumes: "{{ patch_longhorn_robustness.stdout.split() | select('in', patch_longhorn_unhealthy_robustness) | list }}"
+  register: patch_longhorn_robustness
+  check_mode: false
+  changed_when: false
+  retries: "{{ patch_longhorn_wait_retries }}"
+  delay: "{{ patch_longhorn_wait_delay_seconds }}"
+  until: patch_longhorn_robustness.rc == 0 and patch_longhorn_unhealthy_volumes | length == 0
