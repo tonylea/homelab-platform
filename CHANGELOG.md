@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.29.0](https://github.com/tonylea/homelab-platform/compare/v2.28.0...v2.29.0) (2026-12-31)
+
+### Features
+
+* **ansible:** add a manual play that patches the nodes and the Mac ([3e7fd48](https://github.com/tonylea/homelab-platform/commit/3e7fd4879743d84e565e18e11d361dc262648e70))
+* **gitops:** run the repo-poller release that leaves manual templates alone ([0acbb67](https://github.com/tonylea/homelab-platform/commit/0acbb67bfec4a2449735c55e60b2615dfc606052))
+* **semaphore:** add the patch environment and template ([914e2db](https://github.com/tonylea/homelab-platform/commit/914e2dbbdaabdf50bbe21ac136927cc4994b18e3))
+
 ## [2.28.0](https://github.com/tonylea/homelab-platform/compare/v2.27.3...v2.28.0) (2026-12-31)
 
 ### Features
