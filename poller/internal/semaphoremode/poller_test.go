@@ -270,6 +270,35 @@ func TestAnsibleTemplateRunsWithoutAnApprovalGuard(t *testing.T) {
 	expectDecision(t, e.run(nil).only(t), "start", "no last-seen")
 }
 
+func TestManualTemplateIsNeverStartedAndNeverLooksUpAReleaseOrTasks(t *testing.T) {
+	e := newEnv(t)
+	e.addProject(1, "homelab")
+	e.addTemplate(1)
+	e.setTasks(1, 1, finished(oldCommit)...)
+	got := e.run(map[string]string{"MANUAL_TEMPLATES": "other/x, homelab/template-1"})
+	expectDecision(t, got.only(t), "skip", "listed as manual")
+	if len(e.created) != 0 || len(e.compareCalls) != 0 || len(e.tagCalls) != 0 {
+		t.Fatalf("created %v, compared %v, tag lookups %v", e.created, e.compareCalls, e.tagCalls)
+	}
+	if got.code != 0 {
+		t.Fatalf("code %d", got.code)
+	}
+}
+
+func TestManualListMatchesTheProjectAndTemplateNameOnly(t *testing.T) {
+	e := newEnv(t)
+	e.addProject(1, "homelab")
+	e.addTemplate(1)
+	e.addTemplate(1)
+	e.setRelease(repoName, "v2.0.0", headCommit)
+	got := e.run(map[string]string{"MANUAL_TEMPLATES": "homelab/template-2,other/template-1"})
+	expectDecision(t, got.decisionFor(t, "template-1"), "start", "no last-seen")
+	expectDecision(t, got.decisionFor(t, "template-2"), "skip", "listed as manual")
+	if len(e.created) != 1 {
+		t.Fatalf("created %v", e.created)
+	}
+}
+
 func TestDryRunCreatesNothing(t *testing.T) {
 	e := singleAnsibleEnv(t)
 	entry := e.run(map[string]string{"DRY_RUN": "true"}).only(t)

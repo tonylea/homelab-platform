@@ -16,6 +16,7 @@ type Config struct {
 	DryRun          bool
 
 	AutoApplyTemplates []string
+	ManualTemplates    []string
 }
 
 func LoadConfig(getenv func(string) string) (Config, error) {
@@ -27,6 +28,7 @@ func LoadConfig(getenv func(string) string) (Config, error) {
 		PushgatewayURL:  getenv("PUSHGATEWAY_URL"),
 
 		AutoApplyTemplates: pollerenv.SplitList(getenv("AUTO_APPLY_TEMPLATES")),
+		ManualTemplates:    pollerenv.SplitList(getenv("MANUAL_TEMPLATES")),
 	}
 
 	var problems []error

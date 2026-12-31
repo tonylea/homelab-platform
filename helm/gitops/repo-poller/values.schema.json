@@ -44,11 +44,15 @@
     "semaphore": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["apiUrl", "dryRun", "autoApplyTemplates"],
+      "required": ["apiUrl", "dryRun", "autoApplyTemplates", "manualTemplates"],
       "properties": {
         "apiUrl": { "type": "string", "minLength": 1 },
         "dryRun": { "type": "boolean" },
         "autoApplyTemplates": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "manualTemplates": {
           "type": "array",
           "items": { "type": "string", "minLength": 1 }
         }

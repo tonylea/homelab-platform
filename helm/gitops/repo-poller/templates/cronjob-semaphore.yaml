@@ -3,6 +3,8 @@
   value: {{ .Values.semaphore.apiUrl | quote }}
 - name: AUTO_APPLY_TEMPLATES
   value: {{ join "," .Values.semaphore.autoApplyTemplates | quote }}
+- name: MANUAL_TEMPLATES
+  value: {{ join "," .Values.semaphore.manualTemplates | quote }}
 - name: DRY_RUN
   value: {{ .Values.semaphore.dryRun | quote }}
 - name: PUSHGATEWAY_URL
