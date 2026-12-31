@@ -98,6 +98,10 @@ func (p *poller) decide(ctx context.Context, project semaphore.Project, template
 		return d.with(outcomeSkip, reason)
 	}
 
+	if p.isManualListed(d) {
+		return d.with(outcomeSkip, "template is listed as manual: only a person starts it")
+	}
+
 	newest, found, err := p.releases.Newest(ctx, repo)
 	if err != nil {
 		return d.failed("look up newest release", err)
@@ -163,6 +167,10 @@ func (p *poller) startTask(ctx context.Context, d decision, reason string) decis
 
 func (p *poller) isAutoApplyListed(d decision) bool {
 	return slices.Contains(p.config.AutoApplyTemplates, d.project.Name+"/"+d.template.Name)
+}
+
+func (p *poller) isManualListed(d decision) bool {
+	return slices.Contains(p.config.ManualTemplates, d.project.Name+"/"+d.template.Name)
 }
 
 func confirmationBeforeApply(template semaphore.Template) error {
