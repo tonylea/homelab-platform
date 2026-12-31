@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.33.0](https://github.com/tonylea/homelab-platform/compare/v2.32.0...v2.33.0) (2026-12-31)
+
+### Features
+
+* **k3s:** apply node labels to running nodes ([576def4](https://github.com/tonylea/homelab-platform/commit/576def4fafca22c88a25c1dbaa0c740459535f82))
+
 ## [2.32.0](https://github.com/tonylea/homelab-platform/compare/v2.31.0...v2.32.0) (2026-12-31)
 
 ### Features
