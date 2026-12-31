@@ -14,7 +14,8 @@
     "*.tfstate*",
     ".terraform.lock.hcl",
     "helm/*/*/dashboards/**",
-    "helm/networking/gateway-api-crds/templates/**"
+    "helm/networking/gateway-api-crds/templates/**",
+    "scratchpad/**"
   ],
   "words": [
     "accesskey",
