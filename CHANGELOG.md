@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.28.0](https://github.com/tonylea/homelab-platform/compare/v2.27.3...v2.28.0) (2026-12-31)
+
+### Features
+
+* **gitops:** keep the patch template out of repo-poller's hands ([cbdc457](https://github.com/tonylea/homelab-platform/commit/cbdc457fbc322e9b59ec959b9bd4b90546f88238))
+* **poller:** skip templates listed as manual ([1a65eca](https://github.com/tonylea/homelab-platform/commit/1a65ecadfc1162578116ddcddeba1ef434953dd7))
+
 ## [2.27.3](https://github.com/tonylea/homelab-platform/compare/v2.27.2...v2.27.3) (2026-12-31)
 
 ### Bug Fixes
