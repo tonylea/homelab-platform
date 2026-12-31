@@ -82,6 +82,7 @@
 
           [Install]
           WantedBy=multi-user.target
+      register: cluster_vlan50_service
 
     - name: Ensure V50 sub-interface is started
       ansible.builtin.systemd_service:
@@ -89,6 +90,7 @@
         enabled: true
         state: started
         daemon_reload: true
+      when: not (ansible_check_mode and cluster_vlan50_service is changed)
 
     - name: Read the node's IoT VLAN label
       ansible.builtin.command:
@@ -102,19 +104,21 @@
           - jsonpath={.metadata.labels.iot-vlan}
       delegate_to: "{{ k3s_server }}"
       register: cluster_iot_vlan_label
+      check_mode: false
       changed_when: false
+      failed_when: cluster_iot_vlan_label.rc != 0 and not (ansible_check_mode and 'Error from server (NotFound)' in cluster_iot_vlan_label.stderr)
 
     - name: Label the node with the V50 label where its port carries tagged traffic
       ansible.builtin.command: k3s kubectl label node {{ ansible_facts['nodename'] }} iot-vlan=true --overwrite
       delegate_to: "{{ k3s_server }}"
       changed_when: true
-      when: iot_vlan_label and cluster_iot_vlan_label.stdout != 'true'
+      when: cluster_iot_vlan_label.rc == 0 and iot_vlan_label and cluster_iot_vlan_label.stdout != 'true'
 
     - name: Remove the V50 label where the port doesn't carry tagged traffic
       ansible.builtin.command: k3s kubectl label node {{ ansible_facts['nodename'] }} iot-vlan-
       delegate_to: "{{ k3s_server }}"
       changed_when: true
-      when: not iot_vlan_label and cluster_iot_vlan_label.stdout | length > 0
+      when: cluster_iot_vlan_label.rc == 0 and not iot_vlan_label and cluster_iot_vlan_label.stdout | length > 0
 
 - name: Kernel settings for workloads
   hosts: k3s_cluster
@@ -144,16 +148,18 @@
           - jsonpath={.metadata.labels.drives}
       delegate_to: "{{ k3s_server }}"
       register: cluster_drives_label
+      check_mode: false
       changed_when: false
+      failed_when: cluster_drives_label.rc != 0 and not (ansible_check_mode and 'Error from server (NotFound)' in cluster_drives_label.stderr)
 
     - name: Label the node with drives where the media share is mounted
       ansible.builtin.command: k3s kubectl label node {{ ansible_facts['nodename'] }} drives=true --overwrite
       delegate_to: "{{ k3s_server }}"
       changed_when: true
-      when: cluster_node_has_drives and cluster_drives_label.stdout != 'true'
+      when: cluster_drives_label.rc == 0 and cluster_node_has_drives and cluster_drives_label.stdout != 'true'
 
     - name: Remove the drives label where the media share is not mounted
       ansible.builtin.command: k3s kubectl label node {{ ansible_facts['nodename'] }} drives-
       delegate_to: "{{ k3s_server }}"
       changed_when: true
-      when: not cluster_node_has_drives and cluster_drives_label.stdout | length > 0
+      when: cluster_drives_label.rc == 0 and not cluster_node_has_drives and cluster_drives_label.stdout | length > 0
