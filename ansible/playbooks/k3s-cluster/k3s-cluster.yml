@@ -49,6 +49,37 @@
   roles:
     - k3s
 
+- name: Labels on running k3s nodes
+  hosts: k3s_cluster
+  become: true
+  vars:
+    cluster_node_labels: "{{ (cluster_node_json.stdout | from_json).metadata.labels if cluster_node_json.rc == 0 else {} }}"
+    cluster_node_label_pairs: "{{ cluster_node_labels.items() | map('join', '=') | list }}"
+    cluster_missing_node_labels: "{{ k3s_node_labels | reject('in', cluster_node_label_pairs) | list }}"
+  tasks:
+    - name: Read the node's labels
+      ansible.builtin.command:
+        argv:
+          - k3s
+          - kubectl
+          - get
+          - node
+          - "{{ ansible_facts['nodename'] }}"
+          - -o
+          - json
+      delegate_to: "{{ k3s_server }}"
+      register: cluster_node_json
+      check_mode: false
+      changed_when: false
+      failed_when: cluster_node_json.rc != 0 and not (ansible_check_mode and 'Error from server (NotFound)' in cluster_node_json.stderr)
+
+    - name: Apply the labels the node lacks
+      ansible.builtin.command:
+        argv: "{{ ['k3s', 'kubectl', 'label', 'node', ansible_facts['nodename']] + cluster_missing_node_labels + ['--overwrite'] }}"
+      delegate_to: "{{ k3s_server }}"
+      changed_when: true
+      when: cluster_node_json.rc == 0 and cluster_missing_node_labels | length > 0
+
 - name: V50 for pods' macvlan, labelled where the switch port carries it
   hosts: k3s_worker
   become: true
