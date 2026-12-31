@@ -6,11 +6,13 @@
       vars:
         longhorn_node_data_disk: "{{ 'longhorn_storage' in group_names }}"
 
+
 - name: Linux baseline
   hosts: linux
   become: true
   roles:
     - linux_baseline
+
 
 - name: Raspberry Pi baseline
   hosts: raspberry_pi
@@ -18,12 +20,14 @@
   roles:
     - raspberry_pi_baseline
 
+
 - name: Firewall and SSH hardening
   hosts: k3s_cluster
   become: true
   roles:
     - ufw_firewall
     - ssh_hardening
+
 
 - name: Reboot new nodes before k3s
   hosts: k3s_cluster
@@ -43,11 +47,13 @@
       ansible.builtin.reboot:
       when: not cluster_k3s_binary.stat.exists and cluster_reboot_required.stat.exists
 
+
 - name: Install k3s
   hosts: k3s_cluster
   become: true
   roles:
     - k3s
+
 
 - name: Add labels based on inventory
   hosts: k3s_cluster
@@ -79,6 +85,7 @@
       delegate_to: "{{ k3s_server }}"
       changed_when: true
       when: cluster_node_json.rc == 0 and cluster_missing_node_labels | length > 0
+
 
 - name: V50 for pods' macvlan, labelled where the switch port carries it
   hosts: k3s_worker
@@ -151,6 +158,7 @@
       changed_when: true
       when: cluster_iot_vlan_label.rc == 0 and not iot_vlan_label and cluster_iot_vlan_label.stdout | length > 0
 
+
 - name: Kernel settings for workloads
   hosts: k3s_cluster
   become: true
@@ -160,6 +168,7 @@
         name: vm.max_map_count
         value: "262144"
         sysctl_file: /etc/sysctl.d/90-workloads.conf
+
 
 - name: Drives label on k3s nodes
   hosts: k3s_cluster
