@@ -2,11 +2,11 @@ roles:
   - name: linux_baseline
     src: https://github.com/tonylea/ansible-role-linux-baseline.git
     scm: git
-    version: v2.1.2
+    version: v3.0.0
   - name: raspberry_pi_baseline
     src: https://github.com/tonylea/ansible-role-raspberry-pi-baseline.git
     scm: git
-    version: v2.0.2
+    version: v3.0.0
   - name: ufw_firewall
     src: https://github.com/tonylea/ansible-role-ufw-firewall.git
     scm: git
