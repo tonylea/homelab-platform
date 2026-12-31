@@ -2,15 +2,15 @@ roles:
   - name: linux_baseline
     src: https://github.com/tonylea/ansible-role-linux-baseline.git
     scm: git
-    version: v2.1.0
+    version: v2.1.1
   - name: raspberry_pi_baseline
     src: https://github.com/tonylea/ansible-role-raspberry-pi-baseline.git
     scm: git
-    version: v2.0.0
+    version: v2.0.1
   - name: ufw_firewall
     src: https://github.com/tonylea/ansible-role-ufw-firewall.git
     scm: git
-    version: v1.0.1
+    version: v1.0.2
   - name: ssh_hardening
     src: https://github.com/tonylea/ansible-role-ssh-hardening.git
     scm: git
@@ -18,11 +18,11 @@ roles:
   - name: longhorn_node
     src: https://github.com/tonylea/ansible-role-longhorn-node.git
     scm: git
-    version: v2.0.0
+    version: v2.0.1
   - name: k3s
     src: https://github.com/tonylea/ansible-role-k3s.git
     scm: git
-    version: v1.5.0
+    version: v1.5.1
 
 collections:
   - name: ansible.posix
