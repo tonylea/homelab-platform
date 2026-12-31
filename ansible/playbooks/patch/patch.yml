@@ -1,0 +1,64 @@
+- name: Patch the k3s workers one at a time
+  hosts: k3s_worker
+  serial: 1
+  max_fail_percentage: 0
+  become: true
+  vars_files:
+    - patch-settings.yml
+  tasks:
+    - name: Patch the node
+      ansible.builtin.include_tasks: tasks/patch-node.yml
+
+- name: Patch the k3s server last
+  hosts: k3s_master
+  serial: 1
+  max_fail_percentage: 0
+  become: true
+  vars_files:
+    - patch-settings.yml
+  tasks:
+    - name: Patch the node
+      ansible.builtin.include_tasks: tasks/patch-node.yml
+
+- name: Wait for Longhorn to be healthy again
+  hosts: k3s_master
+  gather_facts: false
+  become: true
+  vars_files:
+    - patch-settings.yml
+  tasks:
+    - name: Wait for no Longhorn volume to be degraded or faulted
+      ansible.builtin.include_tasks: tasks/wait-for-longhorn-volumes.yml
+
+- name: Find the user who owns Homebrew
+  hosts: homelab_mac
+  gather_facts: false
+  tasks:
+    - name: Read who owns the Homebrew prefix
+      ansible.builtin.stat:
+        path: /opt/homebrew
+      become: false
+      register: patch_homebrew_prefix
+
+    - name: Check that a user owns the Homebrew prefix
+      ansible.builtin.assert:
+        that:
+          - patch_homebrew_prefix.stat.exists
+          - patch_homebrew_prefix.stat.uid != 0
+        fail_msg: /opt/homebrew must exist and belong to the user whose machine this is.
+        quiet: true
+
+    - name: Remember the Homebrew owner
+      ansible.builtin.set_fact:
+        patch_homebrew_owner_name: "{{ patch_homebrew_prefix.stat.pw_name }}"
+
+- name: Patch the Mac
+  hosts: homelab_mac
+  become: true
+  become_user: "{{ patch_homebrew_owner_name }}"
+  tasks:
+    - name: Upgrade Tart
+      community.general.homebrew:
+        name: openai/tools/tart
+        state: latest
+        update_homebrew: true

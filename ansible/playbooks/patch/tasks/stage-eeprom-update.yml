@@ -1,0 +1,47 @@
+- name: Check for a device tree model
+  ansible.builtin.stat:
+    path: /proc/device-tree/model
+  register: patch_model_file
+
+- name: Read the device tree model
+  ansible.builtin.slurp:
+    src: /proc/device-tree/model
+  register: patch_model
+  when: patch_model_file.stat.exists
+
+- name: Work out whether this is a real Raspberry Pi
+  ansible.builtin.set_fact:
+    patch_on_pi: "{{ patch_model_file.stat.exists and 'Raspberry Pi' in (patch_model.content | b64decode) }}"
+
+- name: Look for the EEPROM updater
+  ansible.builtin.stat:
+    path: /usr/bin/rpi-eeprom-update
+  register: patch_eeprom_updater
+  when: patch_on_pi
+
+- name: Work out whether the EEPROM updater is installed
+  ansible.builtin.set_fact:
+    patch_eeprom_updater_installed: "{{ patch_on_pi and patch_eeprom_updater.stat.exists }}"
+
+- name: Check for an EEPROM update
+  ansible.builtin.command: rpi-eeprom-update
+  register: patch_eeprom
+  changed_when: false
+  failed_when: patch_eeprom.rc not in [0, 1]
+  check_mode: false
+  when: patch_eeprom_updater_installed
+
+- name: Stage the EEPROM update
+  ansible.builtin.command:
+    cmd: rpi-eeprom-update -a
+    creates: /boot/firmware/pieeprom.upd
+  when: patch_eeprom_updater_installed and (patch_eeprom.rc | default(0)) == 1
+
+- name: Flag that a reboot is needed for the EEPROM update
+  ansible.builtin.copy:
+    dest: /run/reboot-required
+    content: ""
+    owner: root
+    group: root
+    mode: "0644"
+  when: patch_eeprom_updater_installed and (patch_eeprom.rc | default(0)) == 1
