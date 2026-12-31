@@ -26,6 +26,12 @@ locals {
       value = var.environment_secret_values[name]
     }
   ]
+
+  secrets_in_list_order = concat(flatten(values(local.host_secrets)), local.extra_secrets)
+
+  secret_name_versions = {
+    for secret in local.secrets_in_list_order : secret.name => parseint(substr(sha256(secret.name), 0, 12), 16)
+  }
 }
 
 resource "semaphoreui_project_environment" "play" {
@@ -38,11 +44,11 @@ resource "semaphoreui_project_environment" "play" {
   )
 
   secrets = [
-    for secret in concat(flatten(values(local.host_secrets)), local.extra_secrets) : {
+    for secret in local.secrets_in_list_order : {
       type             = "env"
       name             = secret.name
       value_wo         = secret.value
-      value_wo_version = 1
+      value_wo_version = local.secret_name_versions[secret.name]
     }
   ]
 }
