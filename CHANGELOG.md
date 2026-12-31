@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.31.0](https://github.com/tonylea/homelab-platform/compare/v2.30.0...v2.31.0) (2026-12-31)
+
+### Features
+
+* **semaphore:** run media's playbook from homelab-media ([b390ed5](https://github.com/tonylea/homelab-platform/commit/b390ed5d9136f4dd3556932af7bd87682a7b126c))
+
 ## [2.30.0](https://github.com/tonylea/homelab-platform/compare/v2.29.0...v2.30.0) (2026-12-31)
 
 ### Features
