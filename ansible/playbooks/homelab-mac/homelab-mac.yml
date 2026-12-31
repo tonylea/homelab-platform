@@ -103,7 +103,7 @@
     - name: Install Tart
       community.general.homebrew:
         name: openai/tools/tart
-        state: latest
+        state: present
 
     - name: Read power settings
       ansible.builtin.command: pmset -g
