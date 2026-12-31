@@ -49,11 +49,12 @@ require_unmounted() {
   [[ -z $mounts ]] || fail "$path is in use, mounted at $mounts: unmount it first."
 }
 
-require_room_for_k3s_on_root() {
+warn_if_little_room_for_k3s_on_root() {
   local k3s_data_gib=$1 free_gib
   free_gib=$(df --output=avail --block-size=1G / | tail -n 1 | tr -d ' ')
-  ((free_gib >= k3s_data_gib)) ||
-    fail "No USB disk, and / has ${free_gib} GiB free: k3s needs ${k3s_data_gib} GiB. Attach a USB SSD for k3s and Longhorn."
+  if ((free_gib < k3s_data_gib)); then
+    echo "Warning: / has ${free_gib} GiB free and k3s will keep its images there; the other workers' k3s use 15-21 GiB." >&2
+  fi
 }
 
 usb_disk_report() {
@@ -64,7 +65,7 @@ usb_disk_report() {
 
   case ${#disks[@]} in
     0)
-      require_room_for_k3s_on_root "$k3s_data_gib"
+      warn_if_little_room_for_k3s_on_root "$k3s_data_gib"
       echo none
       ;;
     1)
@@ -113,7 +114,7 @@ create_ansible_user() {
 
 report_usb_disk() {
   local host=$1
-  ssh "$host" bash -s <<<"$(declare -f fail disk_of_root usb_disks_other_than_root stable_path gib_of_disk is_blank require_unmounted require_room_for_k3s_on_root usb_disk_report); usb_disk_report $k3s_data_gib"
+  ssh "$host" bash -s <<<"$(declare -f fail disk_of_root usb_disks_other_than_root stable_path gib_of_disk is_blank require_unmounted warn_if_little_room_for_k3s_on_root usb_disk_report); usb_disk_report $k3s_data_gib"
 }
 
 confirm_wipe() {
