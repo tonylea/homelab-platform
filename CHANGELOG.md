@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.27.1](https://github.com/tonylea/homelab-platform/compare/v2.27.0...v2.27.1) (2026-12-31)
+
+### Bug Fixes
+
+* **semaphore:** resend each secret's value when its list position changes name ([8107de5](https://github.com/tonylea/homelab-platform/commit/8107de5a8805e88c1e837ab207f4ea55b910fa1b))
+
 ## [2.27.0](https://github.com/tonylea/homelab-platform/compare/v2.26.0...v2.27.0) (2026-12-31)
 
 ### Features
