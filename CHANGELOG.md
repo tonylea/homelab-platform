@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.27.0](https://github.com/tonylea/homelab-platform/compare/v2.26.0...v2.27.0) (2026-12-31)
+
+### Features
+
+* **ansible:** keep k3s and Longhorn data on a separate disk where a node sets one ([fd73687](https://github.com/tonylea/homelab-platform/commit/fd73687af09c8cb956b94c35f0b1d445b15db6f4))
+* **scripts:** create the node's Ansible user instead of passwordless sudo ([5539c62](https://github.com/tonylea/homelab-platform/commit/5539c62777f78311e9798115c0f0670e33d98dcd))
+* **scripts:** prepare nodes whose OS disk holds no Longhorn data ([b3dd119](https://github.com/tonylea/homelab-platform/commit/b3dd1195f3ba6972580e3d76afaacd44b781fdd1))
+* **scripts:** warn about root space instead of stopping ([202c13b](https://github.com/tonylea/homelab-platform/commit/202c13bc099a5eaac6387654a0d7b8f3fa12d815))
+* **scripts:** wipe a reused USB disk instead of stopping ([07ae7ab](https://github.com/tonylea/homelab-platform/commit/07ae7ab70ef54a08839eb798fb87c5e7e6e3cadb))
+* **scripts:** wipe, partition and format the USB disk for k3s and Longhorn ([a4e7a3a](https://github.com/tonylea/homelab-platform/commit/a4e7a3a21c403961c5f3b4227d7621b42f9099c0))
+
+### Bug Fixes
+
+* **scripts:** drop the fixed k3s usage figure from the root space warning ([2ca5cff](https://github.com/tonylea/homelab-platform/commit/2ca5cff02e1435518e69c9aa9851330eaa525049))
+
 ## [2.26.0](https://github.com/tonylea/homelab-platform/compare/v2.25.0...v2.26.0) (2026-12-31)
 
 ### Features
