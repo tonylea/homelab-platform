@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.34.0](https://github.com/tonylea/homelab-platform/compare/v2.33.0...v2.34.0) (2027-01-01)
+
+### Features
+
+* **terrakube:** rename the github workspace to repositories ([41e91a8](https://github.com/tonylea/homelab-platform/commit/41e91a81afc612927bd124c461f45206fc07d825))
+
 ## [2.33.0](https://github.com/tonylea/homelab-platform/compare/v2.32.0...v2.33.0) (2026-12-31)
 
 ### Features
