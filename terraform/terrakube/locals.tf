@@ -23,7 +23,7 @@ locals {
     semaphore = {
       service_account = "hcp-workspace-semaphore-ro"
     }
-    github = {
+    repositories = {
       service_account = "hcp-workspace-github-rw"
     }
     homelab-media = {
