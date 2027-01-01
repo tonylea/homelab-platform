@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.35.0](https://github.com/tonylea/homelab-platform/compare/v2.34.0...v2.35.0) (2027-01-01)
+
+### Features
+
+* **repositories:** deploy a category repo and its workspaces from one module ([dfb9f45](https://github.com/tonylea/homelab-platform/commit/dfb9f45b04196277e3a805ca62554f77b0101f92))
+* **repositories:** replace homelab-home-automation with homelab-smart-home ([8ef76f8](https://github.com/tonylea/homelab-platform/commit/8ef76f840f4a91a00b25422e425e75262be12e0e))
+
 ## [2.34.0](https://github.com/tonylea/homelab-platform/compare/v2.33.0...v2.34.0) (2027-01-01)
 
 ### Features
