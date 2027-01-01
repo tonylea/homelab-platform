@@ -12,3 +12,13 @@ module "organization" {
     for repo, item in ephemeral.onepassword_item.category_repo_deploy_key : repo => item.password
   }
 }
+
+moved {
+  from = module.organization.terrakube_workspace_vcs.workspace["github"]
+  to   = module.organization.terrakube_workspace_vcs.workspace["repositories"]
+}
+
+moved {
+  from = module.organization.terrakube_workspace_variable.op_service_account_token["github"]
+  to   = module.organization.terrakube_workspace_variable.op_service_account_token["repositories"]
+}
