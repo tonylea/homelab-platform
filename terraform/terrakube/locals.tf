@@ -1,7 +1,6 @@
 locals {
   category_repos = toset([
     "homelab-media",
-    "homelab-home-automation",
   ])
 
   workspaces = {

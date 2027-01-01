@@ -7,7 +7,7 @@ global:
 
 categoryRepos:
   - homelab-media
-  - homelab-home-automation
+  - homelab-smart-home
 
 argo-cd:
   fullnameOverride: argocd
